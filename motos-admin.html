@@ -60,7 +60,7 @@ button.primary{background:#fb923c;color:#171717;border:0}button:disabled{opacity
   <h2 id="productFormHeading">Cadastrar produto</h2>
   <div class="grid">
    <div class="field"><label for="productGroup">Tipo de acessório</label><select id="productGroup" required>
-    <option value="suporte">Suporte para celular</option><option value="bau">Baú traseiro</option><option value="bolsa">Bolsa de tanque</option><option value="travas">Travas e cadeados</option><option value="reparo">Kits de reparo de pneus</option><option value="retrovisores">Retrovisores</option><option value="cameras">Câmeras de ação</option><option value="intercom">Intercomunicadores</option><option value="usb">Carregadores USB</option>
+    <option value="suporte">Suporte para celular</option><option value="bau">Baú traseiro</option><option value="bolsa">Bolsa de tanque</option><option value="travas">Travas e cadeados</option><option value="reparo">Kits de reparo de pneus</option><option value="retrovisores">Retrovisores</option><option value="cameras">Câmeras de ação</option><option value="intercom">Intercomunicadores</option><option value="usb">Carregadores USB</option><option value="suportes-camera">Suportes para câmeras e capacetes</option>
    </select></div>
    <div class="field"><label for="productName">Nome do produto</label><input id="productName" required maxlength="120" placeholder="Suporte antivibração"></div>
    <div class="field" hidden><label for="productImage">Foto principal (controle interno)</label><input id="productImage" placeholder="https://..."><div class="image-check" id="productImageCheck" data-state="empty" aria-live="polite"><img id="productImagePreview" alt="Prévia da imagem" hidden><span id="productImageMessage">Cole um link ou envie uma foto para ver a prévia.</span></div><label for="productUpload">Ou enviar foto do aparelho</label><input id="productUpload" type="file" accept="image/*"></div>
@@ -104,7 +104,7 @@ function showImagePreview(id){
  img.src=src.href;
 }
 for(const id of photoFields){q(id).addEventListener('input',()=>showImagePreview(id));q(id).addEventListener('change',()=>showImagePreview(id))}
-const groups=[["suporte","Suporte para celular","viagem"],["bau","Baú traseiro","viagem"],["bolsa","Bolsa de tanque","viagem"],["travas","Travas e cadeados","protecao"],["reparo","Kits de reparo de pneus","manutencao"],["retrovisores","Retrovisores","estilo"],["cameras","Câmeras de ação","tecnologia"],["intercom","Intercomunicadores","tecnologia"],["usb","Carregadores USB","tecnologia"]];
+const groups=[["suporte","Suporte para celular","viagem"],["bau","Baú traseiro","viagem"],["bolsa","Bolsa de tanque","viagem"],["travas","Travas e cadeados","protecao"],["reparo","Kits de reparo de pneus","manutencao"],["retrovisores","Retrovisores","estilo"],["cameras","Câmeras de ação","tecnologia"],["intercom","Intercomunicadores","tecnologia"],["usb","Carregadores USB","tecnologia"],["suportes-camera","Suportes para câmeras e capacetes","tecnologia"]];
 async function decodeUploadImage(file){
  let bitmap=null;
  if(typeof createImageBitmap==='function'){
