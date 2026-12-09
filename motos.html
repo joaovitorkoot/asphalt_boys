@@ -219,6 +219,8 @@ footer a:hover{color:var(--accent)}
 @media(max-width:650px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.group-card .group-visual{aspect-ratio:4/3}.group-card .offer-cta{padding:8px;font-size:11px}.new-category-art svg{width:50%}}
 .category-image-wrap{display:block;width:100%;height:100%;min-height:145px;position:relative;overflow:hidden;border-radius:10px;background:#15191f}.group-card .category-image-wrap{min-height:0;aspect-ratio:3/2}.category-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}.category-image-wrap .category-art,.category-image-wrap .new-category-art{width:100%;height:100%}.variant-card .category-image-wrap{aspect-ratio:3/2;max-height:280px}.category-image[hidden]{display:none!important}
 @media(max-width:650px){.group-card .category-image-wrap{aspect-ratio:4/3}}
+.variant-list{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.variant-card{min-width:0;grid-template-rows:auto 1fr auto auto}.variant-card .group-visual{aspect-ratio:4/3;min-height:0;max-height:none;background:#15191f}.variant-card .photo-gallery{height:100%;min-height:0;aspect-ratio:4/3}.variant-card .gallery-main-img,.variant-card .group-photo{height:100%;width:100%;object-fit:contain}.variant-card .offer-panel .shop-options[data-single=true]{grid-template-columns:1fr}.catalog-empty{grid-column:1/-1;padding:24px 16px;text-align:center;color:#b9c0c9;border:1px solid #363d48;border-radius:12px;background:#181d24;font-size:14px}.catalog-empty button{display:block;margin:12px auto 0}.variant-card .offer-panel{align-self:end}
+@media(max-width:850px){.variant-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.variant-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -290,16 +292,16 @@ const outlines={suporte:'<rect x="8" y="2" width="8" height="16" rx="2"/><path d
 Object.assign(outlines,{"travas":"<rect x=\"5\" y=\"10\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4M12 15v3\"/><circle cx=\"12\" cy=\"15\" r=\"1\"/>","reparo":"<circle cx=\"9\" cy=\"14\" r=\"7\"/><circle cx=\"9\" cy=\"14\" r=\"3\"/><path d=\"M15 7l5-5 2 2-5 5M17 9l3 3M18 5l2 2\"/>","retrovisores":"<path d=\"M3 5h8l1 6H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM21 5h-8l-1 6h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2ZM6 11l3 9M18 11l-3 9M7 20h4M13 20h4\"/>","cameras":"<rect x=\"2\" y=\"6\" width=\"20\" height=\"14\" rx=\"3\"/><circle cx=\"15.5\" cy=\"13\" r=\"4\"/><rect x=\"5\" y=\"9\" width=\"4\" height=\"4\" rx=\"1\"/><path d=\"M7 6V4h5v2\"/>","intercom":"<path d=\"M4 13a8 8 0 0 1 16 0v4M4 13v5h4v-6H4M20 13h-4v6h4M16 19v2h-4\"/><rect x=\"10\" y=\"20\" width=\"3\" height=\"2\" rx=\"1\"/>","usb":"<rect x=\"5\" y=\"3\" width=\"14\" height=\"16\" rx=\"3\"/><rect x=\"8\" y=\"6\" width=\"8\" height=\"4\" rx=\"1\"/><rect x=\"8\" y=\"12\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M12 19v3M10 8h4M10 14h4\"/>"});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=s=>{if(typeof s!=='string'||!s.trim())return '';try{const u=new URL(s,location.href);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return''}};
-let data=null,category='todos',active='',sharedModel='',sharedLink='';
+let data=null,loadState='loading',category='todos',active='',sharedModel='',sharedLink='';
 const galleryIndexes={},galleryPhotos=m=>[...new Set([...(Array.isArray(m.fotos)?m.fotos:[]),m.foto].map(url).filter(Boolean))].slice(0,5);
 const groupList=()=>defs.map(([id,name,type,desc])=>({id,name:data?.grupos?.universal?.find(g=>g.id===id)?.nome||name,type,desc}));
 const options=id=>{
  const result=new Map();
- for(const groups of Object.values(data?.grupos||{})){
+ for(const groups of (Array.isArray(data?.grupos?.universal)?[data.grupos.universal]:Object.values(data?.grupos||{}))){
   if(!Array.isArray(groups))continue;
   for(const g of groups.filter(x=>x.id===id)){
    for(const m of Array.isArray(g.modelos)?g.modelos:[]){
-    if(!m?.id||!m.nome)continue;
+    if(!m?.id||!m.nome||m.demo||(m.status&&m.status!=='publicado'))continue;
     const next={id:String(m.id),name:m.nome,desc:m.descricao||'',foto:m.foto||'',fotos:Array.isArray(m.fotos)?m.fotos:[],shopee:m.shopee||'',mercadolivre:m.mercadolivre||'',demo:!!m.demo};
     const old=result.get(next.id);
     if(!old)result.set(next.id,next);
@@ -307,7 +309,7 @@ const options=id=>{
    }
   }
  }
- return [...result.values()];
+ return [...result.values()].filter(m=>url(m.shopee)||url(m.mercadolivre));
 };
 const mlItem=link=>{const m=String(link||'').match(/MLB[- ]?(\d{6,15})/i);return m?'MLB'+m[1]:''};
 const ratingsCache={};
@@ -335,8 +337,7 @@ const svg=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="#ffae6c" stroke-widt
 const image=(id,m)=>url(m?.foto)?'<img class="group-photo" loading="lazy" src="'+esc(url(m.foto))+'" alt="'+esc(m.name)+'">':svg(id);
 const categoryFallback=(id,name)=>['suporte','bau','bolsa'].includes(id)?'<span class="category-art category-art-'+id+'" role="img" aria-label="'+esc(name)+'"></span>':'<span class="new-category-art" role="img" aria-label="'+esc(name)+'">'+svg(id)+'</span>';
 const categoryArt=(id,name)=>{const custom=url(data?.grupos?.universal?.find(g=>g.id===id)?.foto);const local='./imagens/acessorio-'+id+'.webp';return '<span class="category-image-wrap">'+categoryFallback(id,name)+'<img class="category-image" src="'+esc(custom||local)+'" data-fallback="'+esc(custom?local:'')+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\'}else{this.hidden=true}" onload="this.previousElementSibling.hidden=true"></span>'};
-const searchLinks=g=>{const term=g.name+' motocicleta';return {shopee:'https://shopee.com.br/search?keyword='+encodeURIComponent(term),mercadolivre:'https://lista.mercadolivre.com.br/'+encodeURIComponent(term)}};
-const shopLinks=(g,m)=>{const fallback=searchLinks(g),s=url(m?.shopee),ml=url(m?.mercadolivre);return '<div class="offer-panel"><div class="shop-options"><a class="shop-link" href="'+esc(s||fallback.shopee)+'" target="_blank" rel="'+(s?'sponsored ':'')+'noopener noreferrer">Shopee ↗</a><a class="shop-link" href="'+esc(ml||fallback.mercadolivre)+'" target="_blank" rel="'+(ml?'sponsored ':'')+'noopener noreferrer">Mercado Livre ↗</a></div>'+(!s||!ml?'<p>Quando não há anúncio cadastrado, o botão abre uma busca na loja.</p>':'')+'</div>'};
+const shopLinks=(g,m)=>{const links=[['Shopee',url(m?.shopee)],['Mercado Livre',url(m?.mercadolivre)]].filter(x=>x[1]);return links.length?'<div class="offer-panel"><div class="shop-options" data-single="'+(links.length===1)+'">'+links.map(([name,href])=>'<a class="shop-link" href="'+esc(href)+'" target="_blank" rel="sponsored noopener noreferrer">'+name+' ↗</a>').join('')+'</div></div>':''};
 function groupsRender(){
  const arr=groupList().filter(g=>category==='todos'||g.type===category);
  $('catalogCount').textContent=arr.length+(arr.length===1?' categoria':' categorias');
@@ -348,8 +349,12 @@ function detailRender(){
  $('detailTitle').textContent=g.name;
  $('detailDescription').textContent=g.desc+' Consulte preços e condições nas lojas.';
  const models=options(g.id);
- $('modelCount').textContent=models.length?models.length+' PRODUTOS':'OFERTAS';
- $('motoModelos').innerHTML=(models.length?'':'<article class="variant-card"><div class="group-visual">'+categoryArt(g.id,g.name)+'</div><h4>Encontre ofertas de '+esc(g.name.toLowerCase())+'</h4>'+shopLinks(g)+'</article>')+models.map(m=>{
+ $('modelCount').textContent=loadState==='loading'?'CARREGANDO':loadState==='error'?'INDISPONÍVEL':models.length+(models.length===1?' PRODUTO':' PRODUTOS');
+ if(!models.length){
+  const message=loadState==='loading'?'Carregando produtos...':loadState==='error'?'Não foi possível carregar os produtos. Tente novamente.':'Nenhum produto com link de compra publicado nesta categoria.';
+  $('motoModelos').innerHTML='<div class="catalog-empty" role="status">'+esc(message)+(loadState==='error'?'<button type="button" class="btn-outline" data-retry-products>Tentar novamente</button>':'')+'</div>';return;
+ }
+ $('motoModelos').innerHTML=models.map(m=>{
   const photos=galleryPhotos(m),idx=Math.min(galleryIndexes[m.id]||0,Math.max(0,photos.length-1));galleryIndexes[m.id]=idx;
   const media=photos.length?'<div class="photo-gallery" data-gallery="'+esc(m.id)+'"><img class="gallery-main-img" loading="lazy" src="'+esc(photos[idx])+'" alt="'+esc(m.name)+' - foto '+(idx+1)+'" data-photo-zoom="'+esc(m.id)+'" tabindex="0" role="button" aria-label="Ampliar foto do produto">'+(photos.length>1?'<button type="button" class="gallery-arrow left" data-photo-step="-1" data-photo-id="'+esc(m.id)+'" aria-label="Foto anterior">‹</button><button type="button" class="gallery-arrow right" data-photo-step="1" data-photo-id="'+esc(m.id)+'" aria-label="Próxima foto">›</button><div class="gallery-dots">'+photos.map((_,i)=>'<button type="button" data-photo-index="'+i+'" data-photo-id="'+esc(m.id)+'" class="'+(i===idx?'active':'')+'" aria-label="Ver foto '+(i+1)+'"></button>').join('')+'</div>':'')+'</div>':image(g.id,m);
   return '<article class="variant-card" data-model-card="'+esc(m.id)+'" data-shared="'+(sharedModel===m.id)+'"><div class="group-visual">'+media+'</div><div><h4>'+esc(m.name)+'</h4>'+(m.desc?'<p>'+esc(m.desc)+'</p>':'')+ratingLinks(m)+'</div>'+shopLinks(g,m)+'<button type="button" class="variant-share" data-share-model="'+esc(m.id)+'">↗ Compartilhar produto</button></article>';
@@ -371,7 +376,8 @@ function openShare(modelId){
 function closeShare(){const d=$('productShareDialog');if(d.open&&typeof d.close==='function')d.close();else d.removeAttribute('open')}
 
 function applySharedProduct(){const q=new URLSearchParams(location.search),groupId=q.get('grupo'),modelId=q.get('produto');if(!groupList().some(g=>g.id===groupId))return;active=groupId;sharedModel=options(groupId).some(m=>m.id===modelId)?modelId:'';detailRender();if(sharedModel){$('productShareHint').hidden=false;requestAnimationFrame(()=>{const card=[...$('motoModelos').querySelectorAll('[data-model-card]')].find(e=>e.dataset.modelCard===sharedModel);card?.scrollIntoView({block:'center'})})}}
-async function load(){try{const r=await fetch('./api/motos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d?.grupos)return;data=d;groupsRender();if(active)detailRender();applySharedProduct()}catch{}}
+async function load(){loadState='loading';if(active)detailRender();try{const r=await fetch('./api/motos',{cache:'no-store'});if(!r.ok)throw Error('Falha na consulta');const d=await r.json();if(!d?.grupos||typeof d.grupos!=='object')throw Error('Catálogo inválido');data=d;loadState='ready';groupsRender();if(active)detailRender();applySharedProduct()}catch{loadState='error';if(active)detailRender()}} 
+$('motoModelos').addEventListener('click',e=>{if(e.target.closest('[data-retry-products]'))load()});
 $('motoFiltros').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)switchCategory(b.dataset.cat)});
 $('motoProdutos').addEventListener('click',e=>{const b=e.target.closest('[data-group]');if(b){active=b.dataset.group;sharedModel='';$('productShareHint').hidden=true;detailRender();$('catalogDetail').scrollIntoView({block:'start'})}});
 function changeGalleryPhoto(id,step,index=null){
