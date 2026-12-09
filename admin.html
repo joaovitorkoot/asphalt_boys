@@ -94,7 +94,7 @@ body.admin-suggestion-view #editor,body.admin-suggestion-view #listing,body.admi
    <a id="pendingPublicationShortcut" href="#publicationQueue" class="tab">📋 Pendências <strong id="pendingTopCount" class="pill ml-auto">0</strong></a>
    <a id="locationAuditShortcut" href="#locationAudit" class="tab">🧭 Auditoria Maps</a>
    <button type="button" class="tab" data-tab="backup" aria-selected="false">💾 Backup</button>
-   <button type="button" class="tab" data-tab="motos" aria-selected="false">🏍️ Motos e afiliados</button>
+   <button type="button" class="tab" data-tab="motos" aria-selected="false">🛍️ Afiliados</button>
   </div>
  </details>
  <div id="adminStopQuickLinks" hidden class="sm:col-span-4 lg:col-span-1 grid grid-cols-2 lg:grid-cols-1 gap-1 pl-2 border-l-2 border-orange-500/40"><button class="text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800" type="button" data-stop-quick="cafe">☕ Café da manhã</button><button class="text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800" type="button" data-stop-quick="almoco">🍽️ Almoço</button><button class="text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800" type="button" data-stop-quick="cafe_tarde">🥐 Café da tarde</button><button class="text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800" type="button" data-stop-quick="jantar">🌙 Jantar</button><button class="text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800" type="button" data-stop-quick="turismo">📸 Pontos turísticos</button><button class="text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800" type="button" data-stop-quick="descanso">🏍️ Descanso</button></div>
@@ -115,7 +115,7 @@ body.admin-suggestion-view #editor,body.admin-suggestion-view #listing,body.admi
  <p id="publicationQueueMessage" class="tiny mb-3" role="status"></p>
  <div id="publicationQueueList" class="space-y-4"></div>
  
-</section><div id="listing" class="mt-6"></div></section><section id="adminMotoWorkspace" class="box p-2 min-w-0" hidden><iframe id="adminMotoFrame" title="Administração de motos e afiliados" style="display:block;width:100%;height:1550px;border:0;border-radius:12px;background:#15191f" loading="lazy"></iframe></section>
+</section><div id="listing" class="mt-6"></div></section><section id="adminMotoWorkspace" class="box p-2 min-w-0" hidden><iframe id="adminMotoFrame" title="Administração de afiliados" style="display:block;width:100%;height:1550px;border:0;border-radius:12px;background:#15191f" loading="lazy"></iframe></section>
 </div>
 </div>
 </main>
@@ -1442,7 +1442,7 @@ async function publishQueuedRecord(kind,id,button){
  if(motosActive){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='motos')));
   const frame=$('#adminMotoFrame');
-  if(!frame.getAttribute('src'))frame.src='./motos-admin.html';
+  if(!frame.getAttribute('src'))frame.src='./motos-admin.html?v=20261209-afiliados';
   return;
  }
  categorySuggestionSeq++;categoryUserEdited=false;
