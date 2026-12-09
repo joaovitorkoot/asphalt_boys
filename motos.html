@@ -292,7 +292,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const url=s=>{if(typeof s!=='string'||!s.trim())return '';try{const u=new URL(s,location.href);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return''}};
 let data=null,category='todos',active='',sharedModel='',sharedLink='';
 const galleryIndexes={},galleryPhotos=m=>[...new Set([...(Array.isArray(m.fotos)?m.fotos:[]),m.foto].map(url).filter(Boolean))].slice(0,5);
-const groupList=()=>defs.map(([id,name,type,desc])=>({id,name,type,desc}));
+const groupList=()=>defs.map(([id,name,type,desc])=>({id,name:data?.grupos?.universal?.find(g=>g.id===id)?.nome||name,type,desc}));
 const options=id=>{
  const result=new Map();
  for(const groups of Object.values(data?.grupos||{})){
@@ -334,7 +334,7 @@ async function fetchRatings(){
 const svg=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="#ffae6c" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(outlines[id]||'')+'</svg>';
 const image=(id,m)=>url(m?.foto)?'<img class="group-photo" loading="lazy" src="'+esc(url(m.foto))+'" alt="'+esc(m.name)+'">':svg(id);
 const categoryFallback=(id,name)=>['suporte','bau','bolsa'].includes(id)?'<span class="category-art category-art-'+id+'" role="img" aria-label="'+esc(name)+'"></span>':'<span class="new-category-art" role="img" aria-label="'+esc(name)+'">'+svg(id)+'</span>';
-const categoryArt=(id,name)=>'<span class="category-image-wrap">'+categoryFallback(id,name)+'<img class="category-image" src="./imagens/acessorio-'+esc(id)+'.webp" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="this.hidden=true" onload="this.previousElementSibling.hidden=true"></span>';
+const categoryArt=(id,name)=>{const custom=url(data?.grupos?.universal?.find(g=>g.id===id)?.foto);const local='./imagens/acessorio-'+id+'.webp';return '<span class="category-image-wrap">'+categoryFallback(id,name)+'<img class="category-image" src="'+esc(custom||local)+'" data-fallback="'+esc(custom?local:'')+'" alt="'+esc(name)+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\'}else{this.hidden=true}" onload="this.previousElementSibling.hidden=true"></span>'};
 const searchLinks=g=>{const term=g.name+' motocicleta';return {shopee:'https://shopee.com.br/search?keyword='+encodeURIComponent(term),mercadolivre:'https://lista.mercadolivre.com.br/'+encodeURIComponent(term)}};
 const shopLinks=(g,m)=>{const fallback=searchLinks(g),s=url(m?.shopee),ml=url(m?.mercadolivre);return '<div class="offer-panel"><div class="shop-options"><a class="shop-link" href="'+esc(s||fallback.shopee)+'" target="_blank" rel="'+(s?'sponsored ':'')+'noopener noreferrer">Shopee ↗</a><a class="shop-link" href="'+esc(ml||fallback.mercadolivre)+'" target="_blank" rel="'+(ml?'sponsored ':'')+'noopener noreferrer">Mercado Livre ↗</a></div>'+(!s||!ml?'<p>Quando não há anúncio cadastrado, o botão abre uma busca na loja.</p>':'')+'</div>'};
 function groupsRender(){
@@ -371,7 +371,7 @@ function openShare(modelId){
 function closeShare(){const d=$('productShareDialog');if(d.open&&typeof d.close==='function')d.close();else d.removeAttribute('open')}
 
 function applySharedProduct(){const q=new URLSearchParams(location.search),groupId=q.get('grupo'),modelId=q.get('produto');if(!groupList().some(g=>g.id===groupId))return;active=groupId;sharedModel=options(groupId).some(m=>m.id===modelId)?modelId:'';detailRender();if(sharedModel){$('productShareHint').hidden=false;requestAnimationFrame(()=>{const card=[...$('motoModelos').querySelectorAll('[data-model-card]')].find(e=>e.dataset.modelCard===sharedModel);card?.scrollIntoView({block:'center'})})}}
-async function load(){try{const r=await fetch('./api/motos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d?.grupos)return;data=d;if(active)detailRender();applySharedProduct()}catch{}}
+async function load(){try{const r=await fetch('./api/motos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!d?.grupos)return;data=d;groupsRender();if(active)detailRender();applySharedProduct()}catch{}}
 $('motoFiltros').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)switchCategory(b.dataset.cat)});
 $('motoProdutos').addEventListener('click',e=>{const b=e.target.closest('[data-group]');if(b){active=b.dataset.group;sharedModel='';$('productShareHint').hidden=true;detailRender();$('catalogDetail').scrollIntoView({block:'start'})}});
 function changeGalleryPhoto(id,step,index=null){
