@@ -2,19 +2,12 @@
 import {sessionFor,sameOrigin} from './auth.js';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const ids=v=>/^[a-zA-Z0-9_-]{3,120}$/.test(String(v||''));
-const categories=['viagem','protecao','estilo'];
+const categories=['viagem','protecao','estilo','tecnologia','manutencao'];
 const initialBikes=[
  {id:'fz25',nome:'Yamaha Fazer FZ25',descricao:'Primeiro modelo do catálogo de acessórios',foto:'https://yamahamotors.fbitsstatic.net/img/p/fazer-fz25-connected-155370/352536-1.jpg',status:'publicado',order:0},
  {id:'titan150',nome:'Honda CG Titan 150',descricao:'Outro modelo para personalizar',foto:'',status:'publicado',order:1}
 ];
-const initialGroups=[
- {id:'suporte',nome:'Suporte para celular',categoria:'viagem',ordem:0},
- {id:'bau',nome:'Baú traseiro',categoria:'viagem',ordem:1},
- {id:'bolsa',nome:'Bolsa de tanque',categoria:'viagem',ordem:2},
- {id:'protetor',nome:'Protetor de motor',categoria:'protecao',ordem:3},
- {id:'manoplas',nome:'Manoplas',categoria:'estilo',ordem:4},
- {id:'bolha',nome:'Bolha esportiva',categoria:'estilo',ordem:5}
-];
+const initialGroups=[{"id":"suporte","nome":"Suporte para celular","categoria":"viagem","ordem":0},{"id":"bau","nome":"Baú traseiro","categoria":"viagem","ordem":1},{"id":"bolsa","nome":"Bolsa de tanque","categoria":"viagem","ordem":2},{"id":"travas","nome":"Travas e cadeados","categoria":"protecao","ordem":3},{"id":"reparo","nome":"Kits de reparo de pneus","categoria":"manutencao","ordem":4},{"id":"retrovisores","nome":"Retrovisores","categoria":"estilo","ordem":5},{"id":"cameras","nome":"Câmeras de ação","categoria":"tecnologia","ordem":6},{"id":"intercom","nome":"Intercomunicadores","categoria":"tecnologia","ordem":7},{"id":"usb","nome":"Carregadores USB","categoria":"tecnologia","ordem":8}];
 const demoVariants={
  suporte:[['trava','Suporte com trava de segurança','Fixação no guidão com mecanismo de travamento.'],['antivibracao','Suporte antivibração','Modelo com sistema para reduzir vibrações.'],['impermeavel','Suporte com capa impermeável','Capa com proteção contra respingos.']],
  bau:[['bau35','Baú compacto de 35 L','Uma opção para deslocamentos e passeios.'],['bau45','Baú de 45 L','Mais espaço para bagagens de viagem.']],
@@ -24,7 +17,7 @@ const demoVariants={
  bolha:[['fume','Bolha fumê','Visual escurecido e esportivo.'],['transparente','Bolha transparente','Acabamento discreto para a frente da moto.']]
 };
 function seedResponse(){
- const models=Object.fromEntries(initialBikes.map(b=>[b.id,initialGroups.map(g=>({...g,modelos:demoVariants[g.id].map(([id,nome,descricao])=>({id,nome,descricao,foto:'',shopee:'',mercadolivre:'',demo:true}))}))]));
+ const models=Object.fromEntries(initialBikes.map(b=>[b.id,initialGroups.map(g=>({...g,modelos:(demoVariants[g.id]||[]).map(([id,nome,descricao])=>({id,nome,descricao,foto:'',shopee:'',mercadolivre:'',demo:true}))}))]));
  return {motos:initialBikes,grupos:models,demo:true};
 }
 async function dbInit(db){
@@ -53,13 +46,12 @@ function clean(kind,input){
   return {id:'grupo-'+bikeId+'-'+grupoId,nome,descricao:'',foto:cleanUrl(input.foto,{image:true}),status:'publicado',bikeId,grupoId,categoria:initialGroups.find(g=>g.id===grupoId).categoria};
  }
  if(kind==='moto')return {id,nome,descricao:String(input.descricao||'').trim().slice(0,320),foto:cleanUrl(input.foto,{image:true}),status,order:Math.max(0,Math.min(9999,Number(input.order)||0))};
- const universal=input.universal===true;
- const bikeId=universal?'universal':String(input.bikeId||'').trim();
- if(!universal&&!ids(bikeId))throw Error('Selecione uma moto.');
+ const universal=true;
+ const bikeId='universal';
  const categoria=String(input.categoria||'viagem');
  if(!categories.includes(categoria))throw Error('Categoria inválida.');
  const grupoId=String(input.grupoId||'').trim();
- if(!ids(grupoId))throw Error('Categoria de acessório inválida.');
+ if(!initialGroups.some(g=>g.id===grupoId))throw Error('Categoria de acessório inválida.');
  const fotosRaw=Array.isArray(input.fotos)?input.fotos:[],fotos=[];
  for(const raw of fotosRaw.slice(0,5)){const photo=cleanUrl(raw,{image:true});if(photo&&!fotos.includes(photo))fotos.push(photo)}
  const foto=cleanUrl(input.foto,{image:true});
@@ -91,6 +83,11 @@ async function load(db,all=false){
 
  }
 
+ grupos.universal=initialGroups.map(g=>{
+ const override=groupOverrides.find(x=>x.bikeId==='universal'&&x.grupoId===g.id);
+ const legacy=groupOverrides.find(x=>x.grupoId===g.id);
+ return {...g,nome:override?.nome||g.nome,foto:override?override.foto:(legacy?.foto||''),modelos:acessorios.filter(item=>item.grupoId===g.id).sort((a,b)=>(a.order||0)-(b.order||0))};
+ });
  return {motos,grupos,acessorios,demo:false};
 }
 async function requireAdmin(request,env){
@@ -124,7 +121,7 @@ export async function onRequestGet({request,env}){
 }
 export async function onRequestPost({request,env}){
  if(!env.DB)return json({error:'Banco D1 não configurado.'},503);
- if(!(await requireAdmin(request,env)))return json({error:'Entre no painel para alterar as motos.'},401);
+ if(!(await requireAdmin(request,env)))return json({error:'Entre no painel para alterar os acessórios.'},401);
  try{
   if(Number(request.headers.get('content-length')||0)>12000)return json({error:'Cadastro muito grande.'},413);
   const body=await request.json();
@@ -133,7 +130,7 @@ export async function onRequestPost({request,env}){
   await dbInit(env.DB);
   if(body.kind==='acessorio'||body.kind==='grupo'){
    const motos=await load(env.DB,true);
-   if(body.kind==='acessorio'&&value.universal){}else if(!motos.motos.some(x=>x.id===value.bikeId))return json({error:'Moto não encontrada.'},400);
+   if(value.bikeId==='universal'){}else if(!motos.motos.some(x=>x.id===value.bikeId))return json({error:'Moto não encontrada.'},400);
   }
   await env.DB.prepare("INSERT INTO ab_motos_catalog(id,kind,bike_id,status,payload,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(id) DO UPDATE SET kind=excluded.kind,bike_id=excluded.bike_id,status=excluded.status,payload=excluded.payload,updated_at=datetime('now')")
   .bind(value.id,body.kind,body.kind==='moto'?'':value.bikeId,value.status,JSON.stringify(value)).run();
