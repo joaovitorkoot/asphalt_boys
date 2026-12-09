@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Administrar motos | Asphalt Boys</title>
+<title>Afiliados | Asphalt Boys</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;color:#f3f4f6;background:#15191f;font-family:system-ui,-apple-system,sans-serif}main{max-width:930px;margin:auto;padding:20px 12px 40px}
 h1{font-size:23px;margin:0 0 7px}h2{font-size:19px;margin:0 0 10px}p{font-size:13px;color:#b9c1cd;line-height:1.6}
@@ -38,28 +38,13 @@ button.primary{background:#fb923c;color:#171717;border:0}button:disabled{opacity
 .gallery-upload-status[data-ok="true"]{color:#b2ebcf;border-color:#407a66}
 .gallery-upload-status[data-error="true"]{color:#ffc3a4;border-color:#ad6849}
 </style></head><body><main>
-<div class="line"><div><h1>🏍️ Motos e afiliados</h1></div><a href="./motos.html" target="_blank" rel="noopener noreferrer" style="color:#ffb377;font-size:13px">Ver site público ↗</a></div>
+<div class="line"><div><h1>🛍️ Afiliados</h1></div><a href="./motos.html" target="_blank" rel="noopener noreferrer" style="color:#ffb377;font-size:13px">Ver site público ↗</a></div>
 <p id="notice" class="status" role="status">Conferindo sessão administrativa...</p>
 <div id="content" hidden>
 <section class="panel">
- <div class="line"><h2>Motos cadastradas</h2><button type="button" id="newBike">＋ Nova moto</button></div>
- <div id="bikes" class="list"></div>
- <form id="bikeForm" hidden>
-  <h2 id="bikeFormHeading" style="margin-top:19px">Cadastrar moto</h2>
-  <div class="grid">
-   <div class="field"><label for="bikeName">Nome da moto</label><input id="bikeName" maxlength="120" required placeholder="Honda CG Titan 150"></div>
-   <div class="field"><label for="bikeDescription">Descrição curta</label><input id="bikeDescription" maxlength="320" placeholder="Moto urbana"></div>
-   <div class="field"><label for="bikeImage">Foto da moto (link HTTPS)</label><input id="bikeImage" placeholder="https://..."><div class="image-check" id="bikeImageCheck" data-state="empty" aria-live="polite"><img id="bikeImagePreview" alt="Prévia da imagem" hidden><span id="bikeImageMessage">Cole um link ou envie uma foto para ver a prévia.</span></div><label for="bikeUpload">Ou enviar foto do aparelho</label><input id="bikeUpload" type="file" accept="image/*"></div>
-   <div class="field"><label for="bikeStatus">Visibilidade</label><select id="bikeStatus"><option value="publicado">Publicado</option><option value="rascunho">Rascunho</option></select></div>
-  </div>
-  <div class="actions"><button type="submit" class="primary">Salvar moto</button><button id="cancelBike" type="button">Cancelar</button></div>
- </form>
-</section>
-<section class="panel">
- <div class="line"><h2>Modelos de acessórios</h2><button type="button" id="newProduct">＋ Novo modelo</button></div>
+ <div class="line"><h2>Produtos de afiliados</h2><button type="button" id="newProduct">＋ Novo produto</button></div>
  <div class="grid">
-  <div class="field"><label for="filterBike">Ver acessórios da moto</label><select id="filterBike"></select></div>
-  <div class="field"><label for="filterCategory">Filtrar categoria</label><select id="filterCategory"><option value="">Todas as categorias</option><option value="viagem">Viagem</option><option value="protecao">Proteção</option><option value="estilo">Estilo</option></select></div>
+  <div class="field"><label for="filterCategory">Filtrar categoria</label><select id="filterCategory"><option value="">Todas as categorias</option><option value="viagem">Viagem</option><option value="protecao">Proteção</option><option value="estilo">Estilo</option><option value="tecnologia">Tecnologia</option><option value="manutencao">Manutenção</option></select></div>
  </div>
  <div id="groupCards" class="list" style="margin-top:12px"></div>
  <div id="products" class="list" style="margin-top:12px" hidden></div>
@@ -72,13 +57,12 @@ button.primary{background:#fb923c;color:#171717;border:0}button:disabled{opacity
   <div class="actions"><button class="primary" type="submit">Salvar categoria</button><button id="cancelGroup" type="button">Cancelar</button></div>
  </form>
  <form id="productForm" hidden style="margin-top:20px">
-  <h2 id="productFormHeading">Cadastrar modelo</h2>
+  <h2 id="productFormHeading">Cadastrar produto</h2>
   <div class="grid">
-   <div class="field"><label for="productUniversal">Compatibilidade</label><label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="productUniversal" style="width:21px;min-height:21px"> Produto universal (todas as motos)</label><label for="productBike">Moto específica</label><select id="productBike" required></select></div>
    <div class="field"><label for="productGroup">Tipo de acessório</label><select id="productGroup" required>
-    <option value="suporte">Suporte para celular</option><option value="bau">Baú traseiro</option><option value="bolsa">Bolsa de tanque</option><option value="protetor">Protetor de motor</option><option value="manoplas">Manoplas</option><option value="bolha">Bolha esportiva</option>
+    <option value="suporte">Suporte para celular</option><option value="bau">Baú traseiro</option><option value="bolsa">Bolsa de tanque</option><option value="travas">Travas e cadeados</option><option value="reparo">Kits de reparo de pneus</option><option value="retrovisores">Retrovisores</option><option value="cameras">Câmeras de ação</option><option value="intercom">Intercomunicadores</option><option value="usb">Carregadores USB</option>
    </select></div>
-   <div class="field"><label for="productName">Nome do modelo</label><input id="productName" required maxlength="120" placeholder="Suporte antivibração modelo X"></div>
+   <div class="field"><label for="productName">Nome do produto</label><input id="productName" required maxlength="120" placeholder="Suporte antivibração"></div>
    <div class="field" hidden><label for="productImage">Foto principal (controle interno)</label><input id="productImage" placeholder="https://..."><div class="image-check" id="productImageCheck" data-state="empty" aria-live="polite"><img id="productImagePreview" alt="Prévia da imagem" hidden><span id="productImageMessage">Cole um link ou envie uma foto para ver a prévia.</span></div><label for="productUpload">Ou enviar foto do aparelho</label><input id="productUpload" type="file" accept="image/*"></div>
    <div class="field" style="grid-column:1/-1">
     <label>Galeria do produto (até 5 fotos)</label>
@@ -104,8 +88,8 @@ button.primary{background:#fb923c;color:#171717;border:0}button:disabled{opacity
 'use strict';
 const q=id=>document.getElementById(id),api='./api/motos';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let catalog={motos:[],acessorios:[],grupos:{}},bikeEditing='',productEditing='',openedGroup='',editingGroup='',productPhotos=[];
-const photoFields=['bikeImage','productImage','groupImage'];
+let catalog={acessorios:[],grupos:{}},productEditing='',openedGroup='',editingGroup='',productPhotos=[];
+const photoFields=['productImage','groupImage'];
 function showImagePreview(id){
  const input=q(id),box=q(id+'Check'),img=q(id+'Preview'),message=q(id+'Message');
  const raw=input.value.trim();img.hidden=true;img.removeAttribute('src');box.dataset.state='empty';
@@ -120,7 +104,7 @@ function showImagePreview(id){
  img.src=src.href;
 }
 for(const id of photoFields){q(id).addEventListener('input',()=>showImagePreview(id));q(id).addEventListener('change',()=>showImagePreview(id))}
-const groups=[['suporte','Suporte para celular','viagem'],['bau','Baú traseiro','viagem'],['bolsa','Bolsa de tanque','viagem'],['protetor','Protetor de motor','protecao'],['manoplas','Manoplas','estilo'],['bolha','Bolha esportiva','estilo']];
+const groups=[["suporte","Suporte para celular","viagem"],["bau","Baú traseiro","viagem"],["bolsa","Bolsa de tanque","viagem"],["travas","Travas e cadeados","protecao"],["reparo","Kits de reparo de pneus","manutencao"],["retrovisores","Retrovisores","estilo"],["cameras","Câmeras de ação","tecnologia"],["intercom","Intercomunicadores","tecnologia"],["usb","Carregadores USB","tecnologia"]];
 async function decodeUploadImage(file){
  let bitmap=null;
  if(typeof createImageBitmap==='function'){
@@ -169,7 +153,7 @@ async function uploadPhoto(file,input){
  if(input){input.value=json.url;showImagePreview(input.id);if(input.id==='productImage')syncPrincipalGallery()}
  note('Foto enviada. Salve o cadastro para publicar.');return json.url;
 }
-for(const [fileId,urlId] of [['bikeUpload','bikeImage'],['productUpload','productImage'],['groupUpload','groupImage']]){
+for(const [fileId,urlId] of [['productUpload','productImage'],['groupUpload','groupImage']]){
  q(fileId).addEventListener('change',async event=>{
   const file=event.target.files?.[0];if(!file)return;
   event.target.disabled=true;
@@ -232,78 +216,49 @@ async function request(method='GET',body){
  return data;
 }
 const note=s=>{q('notice').textContent=s};
-function options(){
- const arr=catalog.motos;
- const html=arr.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>').join('');
- for(const id of ['filterBike','productBike']){
-  const el=q(id),prev=el.value;el.innerHTML=html;
-  if(arr.some(m=>m.id===prev))el.value=prev;
- }
-}
 function render(){
- options();
- q('bikes').innerHTML=catalog.motos.map(m=>'<div class="item"><div class="line"><div><strong>'+esc(m.nome)+'</strong> <span class="tag">'+esc(m.status)+'</span><p>'+esc(m.descricao||'Sem descrição')+'</p></div><button type="button" data-bike-edit="'+esc(m.id)+'">Editar</button></div></div>').join('');
- const bikeId=q('filterBike').value,cat=q('filterCategory').value;
- const gs=(catalog.grupos?.[bikeId]||groups.map(([id,nome,categoria])=>({id,nome,categoria,modelos:[]}))).filter(g=>!cat||g.categoria===cat);
- q('groupCards').innerHTML=gs.map(g=>'<article class="item"><div class="line"><div><strong>'+esc(g.nome)+'</strong><p>'+((catalog.acessorios||[]).filter(a=>(a.universal||a.bikeId==='universal'||a.bikeId===bikeId)&&a.grupoId===g.id).length)+' modelos cadastrados</p></div><div class="actions" style="margin:0"><button type="button" data-open-group="'+esc(g.id)+'">'+(openedGroup===g.id?'Fechar':'Abrir')+'</button><button type="button" data-edit-group="'+esc(g.id)+'">Editar categoria</button></div></div>'+(g.foto?'<img class="preview" style="margin-top:8px" src="'+esc(g.foto)+'" alt="'+esc(g.nome)+'">':'')+'</article>').join('');
- const rows=(catalog.acessorios||[]).filter(a=>(a.universal||a.bikeId==='universal'||a.bikeId===bikeId)&&a.grupoId===openedGroup);
+ const cat=q('filterCategory').value;
+ const gs=groups.map(([id,nome,categoria])=>({...((catalog.grupos?.universal||[]).find(g=>g.id===id)||{}),id,nome:(catalog.grupos?.universal||[]).find(g=>g.id===id)?.nome||nome,categoria})).filter(g=>!cat||g.categoria===cat);
+ const all=catalog.acessorios||[];
+ q('groupCards').innerHTML=gs.map(g=>'<article class="item"><div class="line"><div><strong>'+esc(g.nome)+'</strong><p>'+all.filter(a=>a.grupoId===g.id).length+' produtos cadastrados</p></div><div class="actions" style="margin:0"><button type="button" data-open-group="'+esc(g.id)+'">'+(openedGroup===g.id?'Fechar':'Abrir')+'</button><button type="button" data-edit-group="'+esc(g.id)+'">Editar categoria</button></div></div>'+(g.foto?'<img class="preview" style="margin-top:8px" src="'+esc(g.foto)+'" alt="'+esc(g.nome)+'">':'')+'</article>').join('');
+ const rows=all.filter(a=>a.grupoId===openedGroup);
  q('products').hidden=!openedGroup;
- q('products').innerHTML=openedGroup?'<div class="line"><h2>'+esc(gs.find(g=>g.id===openedGroup)?.nome||groups.find(g=>g[0]===openedGroup)?.[1]||'Modelos')+'</h2><button type="button" data-add-group="'+esc(openedGroup)+'">＋ Adicionar modelo</button></div>'+(rows.length?rows.map(a=>'<article class="item"><div class="line"><div><strong>'+esc(a.nome)+'</strong> <span class="tag">'+esc(a.status)+'</span><p>'+(a.shopee?'Shopee ✓ ':'')+(a.mercadolivre?'Mercado Livre ✓':'')+'</p></div><div class="actions" style="margin:0"><button type="button" data-edit="'+esc(a.id)+'">Editar</button><button type="button" data-delete="'+esc(a.id)+'">Excluir</button></div></div></article>').join(''):'<p>Sem produtos cadastrados.</p>'):'';
-
+ q('products').innerHTML=openedGroup?'<div class="line"><h2>'+esc(gs.find(g=>g.id===openedGroup)?.nome||'Produtos')+'</h2><button type="button" data-add-group="'+esc(openedGroup)+'">＋ Adicionar produto</button></div>'+(rows.length?rows.map(a=>'<article class="item"><div class="line"><div><strong>'+esc(a.nome)+'</strong> <span class="tag">'+esc(a.status)+'</span><p>'+(a.shopee?'Shopee ✓ ':'')+(a.mercadolivre?'Mercado Livre ✓':'')+'</p></div><div class="actions" style="margin:0"><button type="button" data-edit="'+esc(a.id)+'">Editar</button><button type="button" data-delete="'+esc(a.id)+'">Excluir</button></div></div></article>').join(''):'<p>Sem produtos cadastrados.</p>'):'';
 }
 async function reload(){
- catalog=await request();render();q('content').hidden=false;note('Conectado ao banco. Cadastros publicados aparecem na página Motos.');
+ catalog=await request();render();q('content').hidden=false;note('Conectado ao banco. Produtos publicados aparecem na página Acessórios.');
 }
 q('groupCards').onclick=e=>{
  const edit=e.target.closest('[data-edit-group]'),open=e.target.closest('[data-open-group]');
- if(edit){editingGroup=edit.dataset.editGroup;const g=catalog.grupos?.[q('filterBike').value]?.find(x=>x.id===editingGroup)||groups.map(([id,nome,categoria])=>({id,nome,categoria})).find(x=>x.id===editingGroup);
+ if(edit){editingGroup=edit.dataset.editGroup;const g=catalog.grupos?.universal?.find(x=>x.id===editingGroup)||groups.map(([id,nome,categoria])=>({id,nome,categoria})).find(x=>x.id===editingGroup);
   if(!g)return;q('groupName').value=g.nome;q('groupImage').value=g.foto||'';showImagePreview('groupImage');q('groupHeading').textContent='Editar '+g.nome;q('groupForm').hidden=false;return}
  if(open){openedGroup=openedGroup===open.dataset.openGroup?'':open.dataset.openGroup;q('groupForm').hidden=true;render()}
 };
 q('cancelGroup').onclick=()=>q('groupForm').hidden=true;
 q('groupForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('[type=submit]');button.disabled=true;try{
- await request('POST',{kind:'grupo',record:{id:'grupo-'+q('filterBike').value+'-'+editingGroup,bikeId:q('filterBike').value,grupoId:editingGroup,nome:q('groupName').value,foto:q('groupImage').value}});
+ await request('POST',{kind:'grupo',record:{id:'grupo-universal-'+editingGroup,bikeId:'universal',grupoId:editingGroup,nome:q('groupName').value,foto:q('groupImage').value}});
  q('groupForm').hidden=true;await reload();note('Categoria atualizada.');
  }catch(err){note(err.message)}finally{button.disabled=false}};
-q('newBike').onclick=()=>{bikeEditing='';q('bikeForm').reset();showImagePreview('bikeImage');q('bikeForm').hidden=false;q('bikeFormHeading').textContent='Cadastrar moto';q('bikeForm').scrollIntoView({behavior:'smooth',block:'nearest'})};
-q('cancelBike').onclick=()=>q('bikeForm').hidden=true;
-q('newProduct').onclick=()=>{productEditing='';productPhotos=[];q('productForm').reset();q('productUniversal').checked=false;q('productBike').disabled=false;showImagePreview('productImage');renderGallery();q('productStatus').value='rascunho';q('productBike').value=q('filterBike').value;if(openedGroup)q('productGroup').value=openedGroup;q('productFormHeading').textContent='Cadastrar modelo';q('productForm').hidden=false;q('productForm').scrollIntoView({behavior:'smooth',block:'nearest'})};
+q('newProduct').onclick=()=>{productEditing='';productPhotos=[];q('productForm').reset();showImagePreview('productImage');renderGallery();q('productStatus').value='rascunho';if(openedGroup)q('productGroup').value=openedGroup;q('productFormHeading').textContent='Cadastrar produto';q('productForm').hidden=false;q('productForm').scrollIntoView({behavior:'smooth',block:'nearest'})};
 q('cancelProduct').onclick=()=>q('productForm').hidden=true;
-q('productUniversal').onchange=()=>{q('productBike').disabled=q('productUniversal').checked};
-q('filterBike').onchange=()=>{openedGroup='';q('groupForm').hidden=true;render()};
-q('filterCategory').onchange=()=>{openedGroup='';render()};
-q('bikes').onclick=e=>{
- const b=e.target.closest('[data-bike-edit]');if(!b)return;
- const item=catalog.motos.find(x=>x.id===b.dataset.bikeEdit);if(!item)return;
- bikeEditing=item.id;q('bikeFormHeading').textContent='Editar '+item.nome;
- q('bikeName').value=item.nome;q('bikeDescription').value=item.descricao||'';q('bikeImage').value=item.foto||'';showImagePreview('bikeImage');q('bikeStatus').value=item.status;
- q('bikeForm').hidden=false;q('bikeForm').scrollIntoView({behavior:'smooth',block:'nearest'});
-};
+q('filterCategory').onchange=()=>{openedGroup='';q('groupForm').hidden=true;render()};
 q('products').onclick=async e=>{
  const add=e.target.closest('[data-add-group]');if(add){q('newProduct').click();q('productGroup').value=add.dataset.addGroup;return}
  const b=e.target.closest('[data-edit], [data-delete]');if(!b)return;
  const id=b.dataset.edit||b.dataset.delete,item=catalog.acessorios.find(x=>x.id===id);if(!item)return;
  if(b.dataset.delete){
-  if(!confirm('Excluir o modelo '+item.nome+'?'))return;
+  if(!confirm('Excluir o produto '+item.nome+'?'))return;
   try{await request('DELETE',{kind:'acessorio',id});await reload()}catch(err){note(err.message)}
   return;
  }
  productEditing=id;
- q('productUniversal').checked=!!item.universal||item.bikeId==='universal';q('productBike').disabled=q('productUniversal').checked;q('productBike').value=q('productUniversal').checked?q('filterBike').value:item.bikeId;q('productGroup').value=item.grupoId;q('productName').value=item.nome;
+ q('productGroup').value=item.grupoId;q('productName').value=item.nome;
  q('productDescription').value=item.descricao||'';productPhotos=[...new Set((item.fotos?.length?item.fotos:[item.foto]).filter(Boolean))].slice(0,5);q('productImage').value=productPhotos[0]||'';showImagePreview('productImage');renderGallery();
  q('productShopee').value=item.shopee||'';q('productMercado').value=item.mercadolivre||'';q('productStatus').value=item.status;
  q('productFormHeading').textContent='Editar '+item.nome;q('productForm').hidden=false;q('productForm').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 function groupCategory(id){return groups.find(g=>g[0]===id)?.[2]||'viagem'}
 function newId(prefix){return prefix+'-'+crypto.randomUUID().replace(/-/g,'').slice(0,19)}
-q('bikeForm').onsubmit=async e=>{
- e.preventDefault();
- const button=e.target.querySelector('[type=submit]');button.disabled=true;
- try{
-  await request('POST',{kind:'moto',record:{id:bikeEditing||newId('bike'),nome:q('bikeName').value,descricao:q('bikeDescription').value,foto:q('bikeImage').value,status:q('bikeStatus').value,order:bikeEditing?(catalog.motos.find(m=>m.id===bikeEditing)?.order||0):catalog.motos.length}});
-  q('bikeForm').hidden=true;await reload();
- }catch(err){note(err.message)}finally{button.disabled=false}
-};
 q('productForm').onsubmit=async e=>{
  e.preventDefault();
  const button=e.target.querySelector('[type=submit]');button.disabled=true;
@@ -311,7 +266,7 @@ q('productForm').onsubmit=async e=>{
   const group=q('productGroup').value;
   const main=q('productImage').value.trim();
   if(main&&(!productPhotos.length||productPhotos[0]!==main))syncPrincipalGallery();
-  await request('POST',{kind:'acessorio',record:{id:productEditing||newId('part'),bikeId:q('productBike').value,universal:q('productUniversal').checked,grupoId:group,categoria:groupCategory(group),nome:q('productName').value,descricao:q('productDescription').value,foto:productPhotos[0]||'',fotos:productPhotos,shopee:q('productShopee').value,mercadolivre:q('productMercado').value,status:q('productStatus').value}});
+  await request('POST',{kind:'acessorio',record:{id:productEditing||newId('part'),bikeId:'universal',universal:true,grupoId:group,categoria:groupCategory(group),nome:q('productName').value,descricao:q('productDescription').value,foto:productPhotos[0]||'',fotos:productPhotos,shopee:q('productShopee').value,mercadolivre:q('productMercado').value,status:q('productStatus').value}});
   q('productForm').hidden=true;await reload();
  }catch(err){note(err.message)}finally{button.disabled=false}
 };
