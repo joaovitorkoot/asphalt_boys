@@ -271,7 +271,8 @@ function photoPickerMarkup(record={}){
    '<div class="grid sm:grid-cols-[1fr_auto] gap-2"><input class="field" id="openPhotoQuery" type="search" autocomplete="off" maxlength="160" placeholder="Ex.: Pico Alto" value="'+esc($('#f_nome')?.value||'')+'">'+
    '<button type="button" id="searchOpenPhotos" class="btn" '+(enabled?'':'disabled')+'>Buscar fotos</button></div>'+
 
-   '<button type="button" id="searchRegionPhotos" class="subbtn mt-2" '+(enabled?'':'disabled')+'>🌄 Buscar por região</button>'+
+   '<button type="button" id="searchRegionPhotos" class="subbtn mt-2">🌄 Buscar por região no Google Imagens ↗</button>'+
+   '<p class="tiny mt-2">Abre o Google Imagens em outra aba com o local e a região selecionada. Use apenas fotos com licença ou autorização para o site.</p>'+
    '<p id="openPhotosStatus" role="status" class="tiny mt-2">'+(enabled?'':'Conecte ao banco para buscar fotos.')+'</p>'+
    '<div id="openPhotosGallery" class="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-3"></div>'+
   '</section>'+
@@ -593,6 +594,31 @@ async function uploadCardPhoto(file,meta=null){
 async function onPhotoChosen(event){
  const file=event.target.files?.[0];
  if(file)await uploadCardPhoto(file,null);
+}
+function googleRegionPhotoTerm(query,region){
+ const terms=[];
+ const add=value=>{
+  const term=String(value||'').replace(/\s+/g,' ').trim();
+  const normalized=normalizedPlaceName(term);
+  if(normalized&&!normalizedPlaceName(terms.join(' ')).includes(normalized))terms.push(term);
+ };
+ add(query);add(region);add('Ceará');
+ return terms.join(' ');
+}
+function googleRegionPhotoUrl(query,region){
+ return 'https://www.google.com/search?udm=2&hl=pt-BR&q='+encodeURIComponent(googleRegionPhotoTerm(query,region));
+}
+function openGoogleRegionPhotos(){
+ const field=$('#openPhotoQuery'),note=$('#openPhotosStatus');
+ const query=field?.value.trim()||$('#f_nome')?.value.trim()||'';
+ const region=currentDestination()?.nome||'';
+ if(!query&&!region){if(note)note.textContent='Digite o local ou selecione um destino para buscar imagens.';field?.focus();return}
+ const term=googleRegionPhotoTerm(query,region);
+ const link=document.createElement('a');
+ link.href=googleRegionPhotoUrl(query,region);link.target='_blank';link.rel='noopener noreferrer';
+ document.body.appendChild(link);link.click();link.remove();
+ $('#openPhotosGallery')?.replaceChildren();
+ if(note)note.textContent='Pesquisa no Google Imagens: '+term+'. Confira os direitos de uso na fonte antes de enviar uma foto ao site.';
 }
 async function searchFreePhotos(scope='place'){
  const button=$('#searchOpenPhotos'),regionButton=$('#searchRegionPhotos'),status=$('#openPhotosStatus'),gallery=$('#openPhotosGallery');
@@ -1553,7 +1579,7 @@ async function publishQueuedRecord(kind,id,button){
     };
    });
    const searchButton=$('#searchOpenPhotos');if(searchButton)searchButton.onclick=()=>searchFreePhotos('place');
-   const regionButton=$('#searchRegionPhotos');if(regionButton)regionButton.onclick=()=>searchFreePhotos('region');
+   const regionButton=$('#searchRegionPhotos');if(regionButton)regionButton.onclick=openGoogleRegionPhotos;
    const query=$('#openPhotoQuery');if(query){
     query.value=$('#f_nome')?.value.trim()||'';
     query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFreePhotos('place')}};
