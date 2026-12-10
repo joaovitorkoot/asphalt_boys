@@ -466,12 +466,13 @@ function drawSoftPhotoBackground(img,canvas,ctx,cw,ch){
 }
 async function preparePhoto(file,kind=tab,frameMode='blur'){
  if(!file||!file.type.startsWith('image/'))throw Error('Selecione uma imagem da galeria.');
- if(file.size>30000000)throw Error('A imagem original ultrapassa 30 MB.');
+ if(file.size>100000000)throw Error('A imagem ultrapassa o limite de segurança de 100 MB. Escolha uma foto menor.');
  const source=URL.createObjectURL(file);
  try{
   const img=new Image();img.decoding='async';
   await new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error('Não foi possível abrir a imagem.'));img.src=source});
   if(!img.naturalWidth||!img.naturalHeight)throw Error('A foto não tem dimensões válidas.');
+  if(img.naturalWidth*img.naturalHeight>100000000)throw Error('A resolução ultrapassa 100 megapixels. Reduza as dimensões da foto para proteger a memória do navegador.');
   const ratio=kind==='destinos'?16/9:1;
   const maxBytes=200000; // O banco aceita até 220 KB; manter uma margem segura.
   const sizes=kind==='destinos'?[1100,960,800,720,640,520,440,360,300,240]:
@@ -699,7 +700,7 @@ function form(){
    f('nome','Nome da rota pronta','text',true)+f('descricao','Descrição opcional','textarea');
  }
  fields+=drop('status','Situação',[['rascunho','Rascunho (não aparece ao público)'],['publicado','Publicado (aparece no site quando conectado)']],d.status||'rascunho');
- return destinationPicker()+stopCategoryTabs()+listHtml()+placeLookupMarkup()+'<form id="recordForm" class="border border-zinc-700 rounded-xl p-4"><h3 class="font-bold text-lg">'+(tab==='destinos'?(creatingNewDestination?'Novo card de viagem':'Editar card: '+esc(currentDestination()?.nome||'')):(editing?'Editar cadastro':'Novo cadastro'))+'</h3><p id="autoDraftNotice" class="tiny text-orange-300 mt-2" role="status"></p>'+fields+'<div class="flex flex-wrap gap-2 mt-5"><button class="btn" type="submit">'+(remote?'Salvar no banco':'Salvar rascunho')+'</button><button class="subbtn" type="button" id="cancel">Limpar formulário</button></div></form>';
+ return destinationPicker()+stopCategoryTabs()+listHtml()+placeLookupMarkup()+'<form id="recordForm" class="border border-zinc-700 rounded-xl p-4"><h3 class="font-bold text-lg">'+(tab==='destinos'?(creatingNewDestination?'Novo card de viagem':'Editar card: '+esc(currentDestination()?.nome||'')):(editing?'Editar cadastro':'Novo cadastro'))+'</h3><p id="autoDraftNotice" class="tiny text-orange-300 mt-2" role="status"></p>'+fields+'<div class="flex flex-wrap gap-2 mt-5"><button class="btn" type="submit">'+(remote?'Salvar no banco':'Salvar rascunho')+'</button><button class="subbtn" type="button" id="cancel">Limpar formulário</button>'+(tab==='paradas'?'<button class="subbtn text-red-300 border-red-500/60" type="button" id="deleteStopFromForm">🗑️ '+(editing?'Excluir parada':'Excluir rascunho')+'</button>':'')+'</div></form>';
 }
 function parseAsphaltRouteLink(text){
  const links=String(text||'').match(/https:\/\/[^\s<>"']+/gi)||[];
@@ -834,11 +835,14 @@ function applyGooglePlace(place,fromPastedLink=false){
   if(description&&!description.value.trim()&&place.category)description.value=place.category;
  }
  if(tab==='paradas'){
+  if(document.querySelector('input[name="categorias"]:checked'))categoryUserEdited=true;
   suggestImportedPlaceCategories(place);
   const status=$('#coordinatesStatus');
   if(status)status.textContent=place.mapCoordinates?'GPS confirmado: '+place.mapCoordinates:'Link original preservado. Você pode abrir e conferir antes de salvar.';
  }
  const name=$('#f_nome');if(name)name.focus();
+ const photoQuery=$('#openPhotoQuery');if(photoQuery&&name)photoQuery.value=name.value;
+ storeUnfinishedForm();
 }
 async function suggestImportedPlaceCategories(place){
  if(tab!=='paradas')return;
@@ -850,7 +854,7 @@ async function suggestImportedPlaceCategories(place){
  box.hidden=false;list.replaceChildren();hoursList.replaceChildren();hoursBox.hidden=true;action.hidden=true;
  const id=String(place?.id||'');
  if(!/^[a-zA-Z0-9_-]{5,250}$/.test(id)){
-  status.textContent='Este link é um ponto GPS sem ficha de estabelecimento identificada. Escolha as categorias manualmente.';
+  status.textContent='A ficha do estabelecimento não foi confirmada pelo Google. Confira o local e mantenha ou escolha as categorias manualmente.';
   return;
  }
  status.textContent='Analisando tipo de local e horários do Google Maps...';
@@ -884,6 +888,8 @@ async function suggestImportedPlaceCategories(place){
   }
   if(Array.isArray(data.hours)&&data.hours.length){
    hoursBox.hidden=false;
+   const hourField=$('#f_horario');
+   if(hourField&&!hourField.value.trim()){const hours=data.hours.slice(0,7).map(String).join(' · ');hourField.value=hourField.maxLength>0?hours.slice(0,hourField.maxLength):hours;storeUnfinishedForm();}
    for(const entry of data.hours.slice(0,7)){
     const row=document.createElement('p');row.textContent=String(entry).slice(0,170);hoursList.appendChild(row);
    }
@@ -976,12 +982,32 @@ function initMapsImport(){
    results.innerHTML='';
  });
 }
+// A pesquisa por nome pode ser lida diretamente do link oficial mesmo se a API falhar.
+// Não inventar endereço, Place ID ou coordenadas: o texto do link é apenas uma referência.
+function placeFromGoogleSearchLink(value){
+ try{
+  const u=new URL(value),host=u.hostname.toLowerCase();
+  if(u.protocol!=='https:'||u.username||u.password||u.port||
+     !['google.com','google.com.br','google.pt','google.co.uk','google.es','google.fr','google.de','google.com.mx','google.com.ar'].some(d=>host===d||host.endsWith('.'+d)))return null;
+  if(!/^\/maps\/(?:search|place)(?:\/|$)/.test(u.pathname)&&u.pathname!=='/maps')return null;
+  if(u.searchParams.has('origin')||u.searchParams.has('destination')||u.searchParams.has('waypoints')||u.searchParams.has('saddr')||u.searchParams.has('daddr'))return null;
+  const part=u.pathname.match(/\/maps\/(?:place|search)\/([^/]+)/)?.[1]||'';
+  const query=(u.searchParams.get('query')||u.searchParams.get('q')||decodeURIComponent(part.replace(/\+/g,' '))).replace(/\s+/g,' ').trim();
+  if(query.length<3||query.startsWith('@')||/^-?\d+(?:\.\d+)?\s*[,;]\s*-?\d+(?:\.\d+)?$/.test(query))return null;
+  const name=query.split(',')[0].trim().slice(0,120);
+  if(name.length<3)return null;
+  return {name,address:query.slice(0,400),maps:value,id:'',category:'',mapCoordinates:''};
+ }catch{return null}
+}
 async function importGoogleLink(){
  const input=$('#mapsImportUrl'),button=$('#mapsImportButton'),results=$('#mapsImportResults'),note=$('#mapsImportStatus');
  if(!input||!button||!results||!note)return;
  if(!remote||!(token||sessionReady)){note.textContent='Link recebido. Conecte ao banco no início da página e depois clique novamente em Preencher pelo link.';$('#secret')?.focus();return}
  const url=input.value.trim();if(!safeUrl(url)){note.textContent='Cole um link https válido do Google Maps.';input.focus();return}
  const initialTab=tab,seq=++mapsImportSeq;importMatches=[];results.innerHTML='';
+  mapsLinkDraft[initialTab]=url;
+  const fallback=tab==='paradas'?placeFromGoogleSearchLink(url):null;
+  if(fallback)applyGooglePlace(fallback,true);
  button.disabled=true;note.textContent='Importando o link pelo Google Maps…';
  try{
    const response=await fetch('./api/maps-import',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({url}),cache:'no-store'});
@@ -999,12 +1025,12 @@ async function importGoogleLink(){
    if(payload.type==='place'){
      if(tab==='rotas'){note.textContent='Este link é de um lugar, não de trajeto. No Google Maps, monte e compartilhe uma rota com origem e destino.';return}
      importMatches=Array.isArray(payload.results)?payload.results:[];
-     if(!importMatches.length){note.textContent='Nenhum local correspondente foi encontrado.';return}
+     if(!importMatches.length){note.textContent=fallback?'Preenchido pelo texto do link. Google não confirmou a ficha; confira nome e endereço antes de salvar.':'Nenhum local correspondente foi encontrado.';return}
      if(importMatches.length===1){applyGooglePlace(importMatches[0],true);note.textContent='✓ Local importado. Os campos foram preenchidos. Revise e salve quando estiver pronto.';return}
-     note.textContent='O Google encontrou '+importMatches.length+' opções. Selecione o local correto:';
+     note.textContent='O Google encontrou '+importMatches.length+' opções. Selecione o local correto para confirmar os dados:';
      results.innerHTML=importMatches.map((place,i)=>'<button type="button" data-place-index="'+i+'" class="block w-full text-left border border-zinc-600 hover:border-orange-400 rounded-xl p-3 bg-[#242831]"><strong class="block">'+esc(place.name)+'</strong><span class="block tiny mt-1">'+esc(place.address)+'</span><span class="block text-orange-300 text-sm mt-2 font-bold">Usar este local →</span></button>').join('');
    }
- }catch(e){if(seq===mapsImportSeq&&tab===initialTab&&document.contains(note))note.textContent='Não foi possível preencher: '+String(e.message||e)}
+ }catch(e){if(seq===mapsImportSeq&&tab===initialTab&&document.contains(note))note.textContent=fallback?'Campos preenchidos pelo texto do link; endereço e ficha ainda não verificados. Confira antes de salvar. Google: '+String(e.message||e):'Não foi possível preencher: '+String(e.message||e)}
  finally{if(seq===mapsImportSeq&&document.contains(button))button.disabled=false}
 }
 async function searchPlaces(){
@@ -1545,6 +1571,15 @@ async function publishQueuedRecord(kind,id,button){
  }
  if(tab==='rotas')initSharedRouteLink();
  $('#cancel').onclick=()=>{clearUnfinishedForm();editing=null;if(tab==='destinos'&&creatingNewDestination){creatingNewDestination=false;selectedDestId=''}render()};
+ const deleteStop=$('#deleteStopFromForm');
+ if(deleteStop)deleteStop.onclick=async()=>{
+  if(busy||photoUploading)return;
+  if(editing){deleteStop.disabled=true;try{await removeRecord(editing)}finally{if(deleteStop.isConnected)deleteStop.disabled=false}return}
+  if(!confirm('Excluir este rascunho não salvo? Nenhum cadastro do banco será apagado.'))return;
+  clearUnfinishedForm();mapsLinkDraft[tab]='';
+  photoSourceFile=null;photoSourceMeta=null;photoSourceForm=null;photoAppliedMode='';photoSourceKey='';
+  render();announce('Rascunho excluído deste aparelho.');
+ };
  const editorForm=$('#recordForm');
  if(editorForm){
   editorForm.addEventListener('input',storeUnfinishedForm);
@@ -1781,6 +1816,7 @@ async function removeRecord(id){
   try{await call('DELETE',{kind:tab,id})}
   catch(e){alert('Não foi excluído: '+e.message);return}
  }
+ if(editing===id)clearUnfinishedForm();
  data[tab]=data[tab].filter(x=>x.id!==id);
  draft[tab]=draft[tab].filter(x=>x.id!==id);saveLocal();
  editing=null;render();
