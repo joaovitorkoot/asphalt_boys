@@ -27,7 +27,7 @@ jobs:
           const admin=fs.readFileSync('admin.html','utf8');
           const publicJS=fs.readFileSync('planejador.js','utf8');
           const html=fs.readFileSync('index.html','utf8');
-          new vm.Script(admin.slice(admin.lastIndexOf('<script>')+8,admin.lastIndexOf('</script>')));
+          new vm.Script(admin.slice(admin.lastIndexOf('<script>')+8,admin.indexOf('</script>',admin.lastIndexOf('<script>')+8)));
           new vm.Script(publicJS);
           for(const x of [
            "nome:'Guaramiranga'", "applyGooglePlace(place,true)", "mapCoordinates",

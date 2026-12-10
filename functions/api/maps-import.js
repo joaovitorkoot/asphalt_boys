@@ -55,8 +55,9 @@ function parseMaps(u){
    return {type:"route",route:{origin:o,destination:d,waypoints:w.slice(0,20),maps:u.href.slice(0,1200),name:"Rota para "+d.slice(0,100)}};
  }
  const placeIndex=parts.indexOf("place");
- const placeName=placeIndex>=0?parts[placeIndex+1]||"":"";
- const query=decoded(u.searchParams.get("query")||u.searchParams.get("q")||placeName||"");
+ const searchIndex=parts.indexOf("search");
+ const placeName=placeIndex>=0?parts[placeIndex+1]||"":searchIndex>=0?parts[searchIndex+1]||"":"";
+ const query=String(u.searchParams.get("query")||u.searchParams.get("q")||decoded(placeName)||"").replace(/\s+/g," ").trim().slice(0,350);
  const placeId=String(u.searchParams.get("query_place_id")||"").trim().slice(0,250);
  if(!query&&!placeId)return {error:"Não encontrei o nome desse local no link. Tente compartilhar a ficha do lugar pelo Google Maps."};
  return {type:"place",query,placeId};
@@ -93,13 +94,13 @@ function distanceMeters(a,b){
 }
 export async function onRequestPost({request,env}){
  if(!(await auth(request,env)))return json({error:"Conecte ao banco usando a senha de administrador antes de importar."},401);
- if(!env.GOOGLE_PLACES_API_KEY)return json({error:"A chave GOOGLE_PLACES_API_KEY não está disponível neste ambiente."},503);
- if(Number(request.headers.get("content-length")||0)>3000)return json({error:"O link é muito longo."},413);
+ if(Number(request.headers.get("content-length")||0)>4500)return json({error:"O link é muito longo."},413);
  let body;try{body=await request.json()}catch{return json({error:"Envie um link válido."},400)}
  const value=typeof body?.url==="string"?body.url.trim():"";
  if(value.length<15||value.length>1800)return json({error:"Cole um link completo do Google Maps."},400);
  let u=allowedUrl(value);
  if(!u)return json({error:"Use apenas links https oficiais do Google Maps."},400);
+ const region=String(body?.region||"").replace(/\s+/g," ").trim().slice(0,100);
  try{
    u=await resolveShortUrl(u);
    const parsed=parseMaps(u);
@@ -116,6 +117,9 @@ export async function onRequestPost({request,env}){
      id:"",name:"Ponto GPS "+mapCoordinates,address:mapCoordinates,
      maps:value.slice(0,1200),mapCoordinates,category:""
    }],notice:"Coordenadas importadas sem pesquisa aproximada. Pode editar o nome e salvar."});
+   if(!env.GOOGLE_PLACES_API_KEY)return json({error:"Google Places não configurado neste ambiente. Confira a chave na Cloudflare."},503);
+   const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+   const hasRegion=v=>!region||(" "+norm(v)+" ").includes(" "+norm(region)+" ");
    const key=String(env.GOOGLE_PLACES_API_KEY);
    let url,init;
    if(parsed.placeId&&/^[a-zA-Z0-9_-]{5,250}$/.test(parsed.placeId)){
@@ -124,7 +128,8 @@ export async function onRequestPost({request,env}){
    }else{
      if(parsed.query.length<3)return json({error:"O link não contém um nome de local válido."},422);
      url="https://places.googleapis.com/v1/places:searchText";
-     const body={textQuery:parsed.query,languageCode:"pt-BR",regionCode:"BR",pageSize:8};
+     const textQuery=region&&!mapCoordinates&&!hasRegion(parsed.query)?parsed.query+" "+region+" Ceará":parsed.query;
+     const body={textQuery,languageCode:"pt-BR",regionCode:"BR",pageSize:8};
      if(mapCoordinates){
        const [latitude,longitude]=mapCoordinates.split(",").map(Number);
        body.locationBias={circle:{center:{latitude,longitude},radius:800}};
@@ -141,20 +146,22 @@ export async function onRequestPost({request,env}){
      id:String(p.id||"").slice(0,250),name:String(p.displayName?.text||"").slice(0,120),
      address:String(p.formattedAddress||"").slice(0,400),
      maps:value.slice(0,1200),mapCoordinates,
+     regionMatch:hasRegion(String(p.formattedAddress||"")+" "+String(p.displayName?.text||"")),
+     exactMatch:!!parsed.placeId&&p.id===parsed.placeId,
      category:String(p.primaryTypeDisplayName?.text||"").slice(0,100),
      distance:mapCoordinates?distanceMeters([lat,lng],
        [Number(p.location?.latitude),Number(p.location?.longitude)]):0
    })).filter(p=>p.id&&p.name);
    // Não sugerir um Pico Alto de outra cidade se o link traz coordenadas.
    const matches=(mapCoordinates?candidates.filter(p=>p.distance<=2500):candidates)
-    .sort((a,b)=>a.distance-b.distance).slice(0,5)
+    .sort((a,b)=>mapCoordinates?a.distance-b.distance:Number(b.regionMatch)-Number(a.regionMatch)).slice(0,5)
     .map(({distance,...p})=>p);
    if(!matches.length&&mapCoordinates&&parsed.query)
      return json({type:"place",results:[{id:"",name:parsed.query,address:"",
        maps:value.slice(0,1200),mapCoordinates,category:""}],
        notice:"Nenhum resultado próximo ao ponto do link. Use o local indicado pelo endereço e coordenadas."});
    if(!matches.length)return json({error:"O Google não retornou locais. Tente buscar pelo nome do destino."},404);
-   return json({type:"place",results:matches});
+   return json({type:"place",results:matches,requiresConfirmation:!parsed.placeId&&!mapCoordinates&&!!region&&matches.some(p=>!p.regionMatch)});
  }catch(e){
    const message=String(e?.message||"");
    return json({error:message.startsWith("Não foi")||message.includes("não permitido")?message:"Não foi possível importar esse link agora. Tente novamente."},502);

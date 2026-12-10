@@ -848,7 +848,7 @@ function applyGooglePlace(place,fromPastedLink=false){
   (isExistingTrip?(isSameDestination?{maps:originalLink||place.maps,googlePlaceId:place.id}:{}):
    {nome:place.name,mapa:place.address,maps:originalLink||place.maps,googlePlaceId:place.id}):
   {nome:place.name,endereco:place.address,maps:originalLink||place.maps,
-   googlePlaceId:place.id,mapCoordinates:fromPastedLink?(place.mapCoordinates||''):''};
+   googlePlaceId:place.id,mapCoordinates:fromPastedLink?(place.mapCoordinates||''):'',mapCoordinatesSource:fromPastedLink&&place.mapCoordinates?'google-maps-link':''};
  for(const [name,value] of Object.entries(mapFields)){
   const el=$('#f_'+name);
   if(el&&typeof value==='string')el.value=value;
@@ -915,7 +915,7 @@ async function suggestImportedPlaceCategories(place){
   if(Array.isArray(data.hours)&&data.hours.length){
    hoursBox.hidden=false;
    const hourField=$('#f_horario');
-   if(hourField&&!hourField.value.trim()){const hours=data.hours.slice(0,7).map(String).join(' · ');hourField.value=hourField.maxLength>0?hours.slice(0,hourField.maxLength):hours;storeUnfinishedForm();}
+   if(hourField&&!hourField.value.trim()){const hours=data.hours.slice(0,7).map(String).join(' · ');hourField.value=hours.slice(0,200);storeUnfinishedForm();}
    for(const entry of data.hours.slice(0,7)){
     const row=document.createElement('p');row.textContent=String(entry).slice(0,170);hoursList.appendChild(row);
    }
@@ -1032,13 +1032,13 @@ async function importGoogleLink(){
  const url=input.value.trim();if(!safeUrl(url)){note.textContent='Cole um link https válido do Google Maps.';input.focus();return}
  const initialTab=tab,seq=++mapsImportSeq;importMatches=[];results.innerHTML='';
   mapsLinkDraft[initialTab]=url;
-  const fallback=tab==='paradas'?placeFromGoogleSearchLink(url):null;
-  if(fallback)applyGooglePlace(fallback,true);
- button.disabled=true;note.textContent='Importando o link pelo Google Maps…';
+  const fallback=tab==='paradas'&&!editing?placeFromGoogleSearchLink(url):null;
+  const region=tab==='paradas'?currentDestination()?.nome||'':'';
+ button.disabled=true;input.disabled=true;note.textContent='Importando o link pelo Google Maps…';
  try{
-   const response=await fetch('./api/maps-import',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({url}),cache:'no-store'});
-   const payload=await response.json();
-   if(initialTab!==tab||seq!==mapsImportSeq||!document.contains(note))return;
+   const response=await fetch('./api/maps-import',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({url,region}),cache:'no-store'});
+    const payload=await response.json();
+    if(initialTab!==tab||seq!==mapsImportSeq||!document.contains(note))return;
    if(!response.ok)throw Error(payload.error||'Não foi possível importar o link.');
    if(payload.type==='route'){
      if(tab!=='rotas'){note.textContent='Este é um link de trajeto. Abra a aba Rotas prontas para importar essa rota.';return}
@@ -1051,13 +1051,13 @@ async function importGoogleLink(){
    if(payload.type==='place'){
      if(tab==='rotas'){note.textContent='Este link é de um lugar, não de trajeto. No Google Maps, monte e compartilhe uma rota com origem e destino.';return}
      importMatches=Array.isArray(payload.results)?payload.results:[];
-     if(!importMatches.length){note.textContent=fallback?'Preenchido pelo texto do link. Google não confirmou a ficha; confira nome e endereço antes de salvar.':'Nenhum local correspondente foi encontrado.';return}
-     if(importMatches.length===1){applyGooglePlace(importMatches[0],true);note.textContent='✓ Local importado. Os campos foram preenchidos. Revise e salve quando estiver pronto.';return}
-     note.textContent='O Google encontrou '+importMatches.length+' opções. Selecione o local correto para confirmar os dados:';
+     if(!importMatches.length){if(fallback)applyGooglePlace(fallback,true);note.textContent=fallback?'Preenchido pelo texto do link. Google não confirmou a ficha; confira nome e endereço antes de salvar.':'Nenhum local correspondente foi encontrado.';return}
+     if(importMatches.length===1&&!payload.requiresConfirmation){applyGooglePlace(importMatches[0],true);note.textContent=importMatches[0].id?'✓ Local importado. Confira os campos antes de salvar.':'Ponto do link importado, sem ficha confirmada pelo Google. Confira os dados.';return}
+     note.textContent=payload.requiresConfirmation?'A região não foi confirmada para todos os resultados. Confira o endereço e escolha somente o local correto:':'O Google encontrou '+importMatches.length+' opções. Selecione o local correto para confirmar os dados:';
      results.innerHTML=importMatches.map((place,i)=>'<button type="button" data-place-index="'+i+'" class="block w-full text-left border border-zinc-600 hover:border-orange-400 rounded-xl p-3 bg-[#242831]"><strong class="block">'+esc(place.name)+'</strong><span class="block tiny mt-1">'+esc(place.address)+'</span><span class="block text-orange-300 text-sm mt-2 font-bold">Usar este local →</span></button>').join('');
    }
- }catch(e){if(seq===mapsImportSeq&&tab===initialTab&&document.contains(note))note.textContent=fallback?'Campos preenchidos pelo texto do link; endereço e ficha ainda não verificados. Confira antes de salvar. Google: '+String(e.message||e):'Não foi possível preencher: '+String(e.message||e)}
- finally{if(seq===mapsImportSeq&&document.contains(button))button.disabled=false}
+ }catch(e){if(seq===mapsImportSeq&&tab===initialTab&&document.contains(note)){if(fallback)applyGooglePlace(fallback,true);note.textContent=fallback?'Campos preenchidos pelo texto do link; endereço e ficha ainda não verificados. Confira antes de salvar. Google: '+String(e.message||e):'Não foi possível preencher: '+String(e.message||e)}}
+ finally{if(seq===mapsImportSeq&&document.contains(button)){button.disabled=false;input.disabled=false}}
 }
 async function searchPlaces(){
  const input=$('#googlePlaceQuery'),button=$('#googlePlaceSearchBtn'),note=$('#googlePlaceLookupStatus'),results=$('#googlePlaceResults');

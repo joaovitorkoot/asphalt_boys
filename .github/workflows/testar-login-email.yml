@@ -25,7 +25,7 @@ jobs:
           import cryptoModule from 'node:crypto';
           assert(globalThis.crypto?.subtle,'WebCrypto unavailable');
           const html=fs.readFileSync('admin.html','utf8');
-          new vm.Script(html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>')));
+          new vm.Script(html.slice(html.lastIndexOf('<script>')+8,html.indexOf('</script>',html.lastIndexOf('<script>')+8)));
           for(const marker of ['id="adminAuthGate"','id="adminLoginForm"','id="adminSetupForm"',
             'id="adminLogout"','sessionReady','initializeAdminAuth()','if(!remote||!(token||sessionReady))'])
              assert(html.includes(marker),'Missing UI: '+marker);

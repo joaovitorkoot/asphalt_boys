@@ -23,7 +23,7 @@ jobs:
           import cryptoModule from 'node:crypto';
           const api=fs.readFileSync('functions/api/category-suggest.js','utf8');
           const admin=fs.readFileSync('admin.html','utf8');
-          new vm.Script(admin.slice(admin.lastIndexOf('<script>')+8,admin.lastIndexOf('</script>')));
+          new vm.Script(admin.slice(admin.lastIndexOf('<script>')+8,admin.indexOf('</script>',admin.lastIndexOf('<script>')+8)));
           assert(admin.includes("suggestImportedPlaceCategories(place);"),'Places imported must trigger automatic suggestions');
           assert(admin.includes("id=\"categorySuggestBox\"") || admin.includes("id=\"categorySuggestBox\""),'Suggestions box missing');
           assert(admin.includes("categoryUserEdited||!!editing"),'Never override existing user choices');
