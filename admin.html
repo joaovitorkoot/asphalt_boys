@@ -848,7 +848,7 @@ function applyGooglePlace(place,fromPastedLink=false){
   (isExistingTrip?(isSameDestination?{maps:originalLink||place.maps,googlePlaceId:place.id}:{}):
    {nome:place.name,mapa:place.address,maps:originalLink||place.maps,googlePlaceId:place.id}):
   {nome:place.name,endereco:place.address,maps:originalLink||place.maps,
-   googlePlaceId:place.id,mapCoordinates:fromPastedLink?(place.mapCoordinates||''):'',mapCoordinatesSource:fromPastedLink&&place.mapCoordinates?'google-maps-link':''};
+   googlePlaceId:place.id,mapCoordinates:fromPastedLink?(place.mapCoordinates||''):'',mapCoordinatesSource:fromPastedLink&&place.mapCoordinates?(place.mapCoordinatesSource||'google-maps-link'):''};
  for(const [name,value] of Object.entries(mapFields)){
   const el=$('#f_'+name);
   if(el&&typeof value==='string')el.value=value;
@@ -864,7 +864,7 @@ function applyGooglePlace(place,fromPastedLink=false){
   if(document.querySelector('input[name="categorias"]:checked'))categoryUserEdited=true;
   suggestImportedPlaceCategories(place);
   const status=$('#coordinatesStatus');
-  if(status)status.textContent=place.mapCoordinates?'GPS confirmado: '+place.mapCoordinates:'Link original preservado. Você pode abrir e conferir antes de salvar.';
+  if(status)status.textContent=place.mapCoordinates?(place.mapCoordinatesSource==='google-places'?'GPS da ficha Google: ':'GPS do link: ')+place.mapCoordinates:'Link original preservado. Você pode abrir e conferir antes de salvar.';
  }
  const name=$('#f_nome');if(name)name.focus();
  const photoQuery=$('#openPhotoQuery');if(photoQuery&&name)photoQuery.value=name.value;
@@ -1036,7 +1036,7 @@ async function importGoogleLink(){
   const region=tab==='paradas'?currentDestination()?.nome||'':'';
  button.disabled=true;input.disabled=true;note.textContent='Importando o link pelo Google Maps…';
  try{
-   const response=await fetch('./api/maps-import',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({url,region}),cache:'no-store'});
+   const response=await fetch('./api/maps-import',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({url,region}),cache:'no-store',signal:AbortSignal.timeout(20000)});
     const payload=await response.json();
     if(initialTab!==tab||seq!==mapsImportSeq||!document.contains(note))return;
    if(!response.ok)throw Error(payload.error||'Não foi possível importar o link.');
@@ -1053,7 +1053,7 @@ async function importGoogleLink(){
      importMatches=Array.isArray(payload.results)?payload.results:[];
      if(!importMatches.length){if(fallback)applyGooglePlace(fallback,true);note.textContent=fallback?'Preenchido pelo texto do link. Google não confirmou a ficha; confira nome e endereço antes de salvar.':'Nenhum local correspondente foi encontrado.';return}
      if(importMatches.length===1&&!payload.requiresConfirmation){applyGooglePlace(importMatches[0],true);note.textContent=importMatches[0].id?'✓ Local importado. Confira os campos antes de salvar.':'Ponto do link importado, sem ficha confirmada pelo Google. Confira os dados.';return}
-     note.textContent=payload.requiresConfirmation?'A região não foi confirmada para todos os resultados. Confira o endereço e escolha somente o local correto:':'O Google encontrou '+importMatches.length+' opções. Selecione o local correto para confirmar os dados:';
+     note.textContent=payload.requiresConfirmation?'O nome ou a região não coincide totalmente com o link. Confira o endereço e escolha somente o local correto:':'O Google encontrou '+importMatches.length+' opções. Selecione o local correto para confirmar os dados:';
      results.innerHTML=importMatches.map((place,i)=>'<button type="button" data-place-index="'+i+'" class="block w-full text-left border border-zinc-600 hover:border-orange-400 rounded-xl p-3 bg-[#242831]"><strong class="block">'+esc(place.name)+'</strong><span class="block tiny mt-1">'+esc(place.address)+'</span><span class="block text-orange-300 text-sm mt-2 font-bold">Usar este local →</span></button>').join('');
    }
  }catch(e){if(seq===mapsImportSeq&&tab===initialTab&&document.contains(note)){if(fallback)applyGooglePlace(fallback,true);note.textContent=fallback?'Campos preenchidos pelo texto do link; endereço e ficha ainda não verificados. Confira antes de salvar. Google: '+String(e.message||e):'Não foi possível preencher: '+String(e.message||e)}}

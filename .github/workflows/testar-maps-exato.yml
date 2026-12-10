@@ -1,7 +1,7 @@
 name: Validar Guaramiranga e Maps exato
 on:
   push:
-    branches: [fix/guaramiranga-place-links-and-credits]
+    branches: [main, fix/guaramiranga-place-links-and-credits]
     paths:
       - 'admin.html'
       - 'planejador.js'
@@ -42,7 +42,7 @@ jobs:
           assert(html.includes('<details id="tripOpenPhotoCredit"'));
           assert(html.includes('aria-label="Créditos da foto"'));
           assert(!html.includes('📷 '+String.fromCharCode(39)+'+abEsc(l.fotoAutor'));
-          const mod=async path=>await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync(path,'utf8')).toString('base64'));
+          const mod=async path=>await import('./'+path);
           const importer=(await mod('functions/api/maps-import.js')).onRequestPost;
           const content=await mod('functions/api/content.js');
           const key='dummy-admin-key-more-than-20-characters';

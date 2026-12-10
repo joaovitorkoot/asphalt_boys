@@ -50,7 +50,7 @@ jobs:
           const inputHours=suggest(cafe).hours;
           assert.equal(inputHours[0],'Segunda-feira: 07:00–18:00');
           assert(suggest(cafe).note.includes('não garante'),'Must warn hours do not confirm meal service');
-          const live=await import('data:text/javascript;base64,'+Buffer.from(api).toString('base64'));
+          const live=await import('./functions/api/category-suggest.js');
           const secret='test-admin-token-more-than-20-chars';
           const placeId='ChIJabc12345678';
           const env={ADMIN_TOKEN:secret,GOOGLE_PLACES_API_KEY:'test-mock-api-key'};
