@@ -24,6 +24,12 @@
 #abBrazilMap{display:block;width:100%;height:auto;max-height:500px;overflow:hidden}
 #abBrazilStates{transform-box:view-box;transform-origin:0 0;transition:transform .65s cubic-bezier(.45,0,.15,1),opacity .65s}
 .ab-map-state{cursor:pointer;outline:none}
+.ab-map-art{pointer-events:none;transform-box:fill-box;transform-origin:center}
+#abBrazilStates .ab-map-hit{fill:transparent;stroke:none;pointer-events:fill}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .ab-map-art{transition:transform .16s ease-out}
+ .ab-map-state:hover:not(.is-selected) .ab-map-art{transform:scale(1.055)}
+}
 .ab-map-state path{fill:#27292b;stroke:#717477;stroke-width:1.05;stroke-linejoin:round;transition:fill .2s,stroke .2s}
 .ab-map-state text{fill:#d5d7d7;font-size:12px;font-weight:750;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .ab-map-state[data-uf=DF] text{font-size:8px}
@@ -154,7 +160,10 @@ const abBrazil=(()=>{
   node.setAttribute('class','ab-map-state');node.setAttribute('role','button');node.setAttribute('tabindex','0');node.dataset.uf=code;
   path.setAttribute('d','M'+points.replaceAll(' ',' L')+' Z');
   label.setAttribute('x',x);label.setAttribute('y',y);label.textContent=code;
-  node.append(path,label);group.append(node);buttons.set(code,node);
+  const art=document.createElementNS(ns,'g'), hit=path.cloneNode();
+  art.setAttribute('class','ab-map-art');
+  hit.setAttribute('class','ab-map-hit');hit.setAttribute('aria-hidden','true');
+  art.append(path,label);node.append(art,hit);group.append(node);buttons.set(code,node);
   node.addEventListener('click',()=>show(code,node));
   node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(code,node)}});
  });
