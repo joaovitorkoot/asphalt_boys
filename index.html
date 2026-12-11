@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d10"><meta name="description" content="Asphalt Boys: descubra destinos, planeje rotas e explore o Ceará sobre duas rodas."><title>Viagens | Asphalt Boys</title><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={theme:{extend:{colors:{ink:'#090b0f',panel:'#15181d',accent:'#f97316'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>html{scroll-behavior:smooth}body{background:#090b0f;color:#f6f5f3}.glass{background:rgba(12,14,18,.84);backdrop-filter:blur(16px)}.hero{position:relative;isolation:isolate;background:linear-gradient(90deg,rgba(5,12,23,.83),rgba(7,15,29,.57) 57%,rgba(8,13,22,.26)),linear-gradient(0deg,#090b0f 0%,transparent 42%),url('imagens/asphalt-hero.jpg') center 53%/cover,url('https://images.pexels.com/photos/30098028/pexels-photo-30098028.jpeg?auto=compress&cs=tinysrgb&w=1920') center 53%/cover}.hero-watermark{position:absolute;top:28px;right:max(5%,calc((100vw - 1280px)/2));display:flex;flex-direction:column;align-items:center;gap:1px;width:112px;opacity:.14;filter:grayscale(1) brightness(1.75);pointer-events:none;user-select:none}.hero-watermark img{width:68px;height:68px;object-fit:contain}.hero-watermark span{font-size:10px;font-style:italic;letter-spacing:.19em;font-weight:900;white-space:nowrap;color:#c8d6eb}@media(max-width:640px){.hero{background-position:62% center}.hero-watermark{top:22px;right:5%;width:87px;opacity:.14}.hero-watermark img{width:52px;height:52px}.hero-watermark span{font-size:8px}}.scenic{background:linear-gradient(0deg,#08090cdd,transparent 70%)}.cardpic{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;object-position:center;background:#1c232b;transition:transform .25s ease}
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d10"><meta name="description" content="Asphalt Boys: explore o mapa do Brasil, descubra destinos e planeje viagens sobre duas rodas."><title>Viagens | Asphalt Boys</title><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={theme:{extend:{colors:{ink:'#090b0f',panel:'#15181d',accent:'#f97316'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>html{scroll-behavior:smooth}body{background:#090b0f;color:#f6f5f3}.glass{background:rgba(12,14,18,.84);backdrop-filter:blur(16px)}.hero{position:relative;isolation:isolate;background:linear-gradient(90deg,rgba(5,12,23,.83),rgba(7,15,29,.57) 57%,rgba(8,13,22,.26)),linear-gradient(0deg,#090b0f 0%,transparent 42%),url('imagens/asphalt-hero.jpg') center 53%/cover,url('https://images.pexels.com/photos/30098028/pexels-photo-30098028.jpeg?auto=compress&cs=tinysrgb&w=1920') center 53%/cover}.hero-watermark{position:absolute;top:28px;right:max(5%,calc((100vw - 1280px)/2));display:flex;flex-direction:column;align-items:center;gap:1px;width:112px;opacity:.14;filter:grayscale(1) brightness(1.75);pointer-events:none;user-select:none}.hero-watermark img{width:68px;height:68px;object-fit:contain}.hero-watermark span{font-size:10px;font-style:italic;letter-spacing:.19em;font-weight:900;white-space:nowrap;color:#c8d6eb}@media(max-width:640px){.hero{background-position:62% center}.hero-watermark{top:22px;right:5%;width:87px;opacity:.14}.hero-watermark img{width:52px;height:52px}.hero-watermark span{font-size:8px}}.scenic{background:linear-gradient(0deg,#08090cdd,transparent 70%)}.cardpic{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;object-position:center;background:#1c232b;transition:transform .25s ease}
 .cardPhotoOpen{display:block;width:100%;cursor:pointer;overflow:hidden;position:relative}
 .abDestinationCard{cursor:pointer}
 .cardPhotoOpen:focus-visible{outline:3px solid #fb923c;outline-offset:-3px}
@@ -9,11 +9,66 @@
 .abPhotoZoom::backdrop{background:#000e}
 .abPhotoZoom img{display:block;max-width:96vw;max-height:80dvh;object-fit:contain;border-radius:12px}
 .abPhotoZoom button{position:absolute;right:20px;top:20px;border:1px solid #666;background:#1a1e25;color:#fff;border-radius:999px;width:44px;height:44px;font-size:25px}
-.abPhotoZoom p{font-size:13px;color:#d5d6d9;font-weight:700}.field{background:#191c22;border:1px solid #353a43;outline:0}.field:focus{border-color:#fb923c}.tabon{background:#f97316;color:#111}.soft{border:1px solid #292e36;background:#14171c}.routepick:checked+span{border-color:#fb923c;background:#f9731615}.logo svg{height:46px;width:46px}.star{font-size:25px;color:#fb923c}.star[aria-pressed="false"]{color:#525763}@media(max-width:640px){.hero{background-position:center}.cardpic{height:auto}}</style><script>/* A imagem final já contém a marca d’água; oculta a sobreposição quando o arquivo for enviado. */(function(){const imagem=new Image();imagem.onload=function(){document.documentElement.classList.add('asphalt-hero-pronto')};imagem.src='imagens/asphalt-hero.jpg';})();</script><style>.asphalt-hero-pronto .hero-watermark{display:none}</style><link rel="stylesheet" href="./site-feedback.css?v=20261110-1"></head>
+.abPhotoZoom p{font-size:13px;color:#d5d6d9;font-weight:700}.field{background:#191c22;border:1px solid #353a43;outline:0}.field:focus{border-color:#fb923c}.tabon{background:#f97316;color:#111}.soft{border:1px solid #292e36;background:#14171c}.routepick:checked+span{border-color:#fb923c;background:#f9731615}.logo svg{height:46px;width:46px}.star{font-size:25px;color:#fb923c}.star[aria-pressed="false"]{color:#525763}@media(max-width:640px){.hero{background-position:center}.cardpic{height:auto}}</style><script>/* A imagem final já contém a marca d’água; oculta a sobreposição quando o arquivo for enviado. */(function(){const imagem=new Image();imagem.onload=function(){document.documentElement.classList.add('asphalt-hero-pronto')};imagem.src='imagens/asphalt-hero.jpg';})();</script><style>.asphalt-hero-pronto .hero-watermark{display:none}</style><link rel="stylesheet" href="./site-feedback.css?v=20261110-1"><style id="abMapaBrasilCss">
+.ab-map-anchor,#destinos{scroll-margin-top:126px}
+.ab-map-section{background:#101112;border-bottom:1px solid #303030;padding:clamp(26px,5vw,52px) clamp(15px,4vw,36px);color:#f5f5f5}
+#abMapHome,#abMapResults{max-width:870px;margin:0 auto}
+.ab-map-section [hidden]{display:none!important}
+.ab-map-intro{text-align:center}
+.ab-map-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.25em;color:#ffab24;font-weight:850;margin:0 0 9px}
+#abMapTitle,#abMapResultTitle{font-size:clamp(29px,5vw,46px);line-height:1.08;letter-spacing:-.035em;font-weight:850;margin:0 0 10px}
+#abMapTitle span,#abMapBack{color:#ffab24}
+.ab-map-intro>p:last-child,#abMapResultIntro{color:#aaa;font-size:14px;line-height:1.6}
+.ab-map-box{max-width:490px;margin:16px auto 0;position:relative;background:radial-gradient(ellipse,#24231d 0%,#131415 65%,#101112 80%);overflow:hidden;border-radius:12px}
+#abBrazilMap{display:block;width:100%;height:auto;max-height:500px;overflow:hidden}
+#abBrazilStates{transform-box:view-box;transform-origin:0 0;transition:transform .65s cubic-bezier(.45,0,.15,1),opacity .65s}
+.ab-map-state{cursor:pointer;outline:none}
+.ab-map-state path{fill:#27292b;stroke:#717477;stroke-width:1.05;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.ab-map-state text{fill:#d5d7d7;font-size:12px;font-weight:750;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ab-map-state[data-uf=DF] text{font-size:8px}
+.ab-map-state.has-trips path{fill:#ad690e;stroke:#ffc063;stroke-width:1.8}
+.ab-map-state.has-trips text{fill:#fff;font-weight:900}
+.ab-map-state:hover path,.ab-map-state:focus-visible path,.ab-map-state.is-selected path{fill:#f59e0b;stroke:#ffe0a4;stroke-width:2}
+.ab-map-state:hover text,.ab-map-state:focus-visible text,.ab-map-state.is-selected text{fill:#141414}
+.ab-map-legend{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#bcbcbc}
+.ab-map-legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px;background:#f59e0b}
+.ab-map-legend span:nth-child(2) i{background:#6a7074}
+.ab-map-hint{text-align:center;font-size:12px;color:#aaa;margin-top:10px}
+.ab-map-picker{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;color:#bcbcbc;font-size:12px;margin-top:12px}
+#abUfSelect{padding:6px 9px;max-width:100%;background:#1c1e20;color:#eee;border:1px solid #555;border-radius:7px}
+#abMapBack{background:none;border:0;padding:8px 0;margin:0 0 15px;cursor:pointer;font-size:14px;font-weight:750}
+#abMapCount{font-size:12px;border:1px solid #634b25;background:#282116;color:#ffb848;display:inline-block;padding:5px 10px;border-radius:20px;margin:0 0 12px}
+#abMapResults.is-visible{animation:abMapReveal .42s ease both}
+@keyframes abMapReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#abMapResults #cards{margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+#abMapResults .cardpic{height:clamp(115px,23vw,175px)}
+#abMapEmpty{border:1px dashed #555;border-radius:14px;text-align:center;padding:35px 14px;color:#bbb;margin-top:16px}
+@media(prefers-reduced-motion:reduce){#abBrazilStates,.ab-map-state path{transition:none}#abMapResults.is-visible{animation:none}}
+</style></head>
 <body class="font-sans antialiased"><header class="sticky top-0 z-40 border-b border-white/10 glass"><div class="max-w-7xl mx-auto px-5 h-20 flex items-center justify-between gap-3"><a href="#inicio" class="logo flex items-center gap-3 shrink-0" aria-label="Asphalt Boys, início"><img src="imagens/mascote-tigre.svg" width="46" height="46" alt="Mascote tigre motociclista Asphalt Boys" class="h-[46px] w-[46px] object-contain shrink-0"><span class="text-lg sm:text-xl font-black italic tracking-tight">ASPHALT <span class="text-orange-500">BOYS</span></span></a><nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-zinc-300"><a href="#inicio" class="hover:text-white">Início</a><a href="#destinos" class="text-orange-400">Viagens</a><a href="motos.html" class="hover:text-white">Acessórios</a><a href="#sobre" class="hover:text-white">O grupo</a></nav><a href="#destinos" class="bg-orange-500 hover:bg-orange-400 text-black font-extrabold rounded-xl px-4 py-3 text-xs sm:text-sm">Explorar rotas ↗</a></div>
 <nav class="md:hidden border-t border-white/10 flex justify-center gap-8 py-2 text-sm font-bold" aria-label="Seções do site"><a href="#destinos" class="text-orange-400 border-b-2 border-orange-500 px-4 py-1" aria-current="page">🗺️ Viagens</a><a href="motos.html" class="text-zinc-300 px-4 py-1">🛍️ Acessórios</a></nav></header>
-<main><section id="inicio" class="hero min-h-[560px] flex items-center"><div class="hero-watermark" aria-hidden="true"><img src="imagens/mascote-tigre.svg" alt=""><span>ASPHALT BOYS</span></div><div class="max-w-7xl mx-auto px-5 py-24 w-full relative z-10"><p class="text-orange-400 uppercase tracking-[.27em] text-xs font-black mb-5">A estrada é nossa casa</p><h1 class="text-5xl sm:text-7xl font-black tracking-tight leading-[1.04] max-w-3xl">NÃO É SÓ O <span class="text-orange-500">DESTINO.</span><br>É O CAMINHO.</h1><p class="text-zinc-300 text-base sm:text-lg max-w-xl mt-7 leading-relaxed">Escolha o destino, monte seu roteiro e aproveite a estrada.</p><div class="flex flex-wrap gap-3 mt-9"><a href="#destinos" class="bg-orange-500 hover:bg-orange-400 text-black px-6 py-4 rounded-xl font-extrabold">Ver destinos →</a></div></div></section>
-<section id="destinos" class="max-w-7xl mx-auto px-5 pt-20 pb-12"><div class="flex items-end justify-between gap-4 mb-9"><div><p class="text-orange-400 font-black tracking-widest text-xs uppercase">Explore o Ceará</p><h2 class="text-3xl sm:text-4xl font-black mt-2">Escolha seu próximo destino</h2></div></div><div id="cards" class="grid md:grid-cols-2 gap-5"></div></section>
+<main><div id="inicio" class="ab-map-anchor"></div>
+<section id="destinos" class="ab-map-section" aria-labelledby="abMapTitle">
+ <div id="abMapHome">
+  <div class="ab-map-intro"><p class="ab-map-kicker">Sua próxima aventura</p><h1 id="abMapTitle">O Brasil é a sua <span>estrada.</span></h1><p>Selecione um estado e descubra novos destinos sobre duas rodas.</p></div>
+  <div class="ab-map-box">
+   <svg id="abBrazilMap" viewBox="0 0 550 590" aria-label="Mapa interativo dos estados brasileiros"><g id="abBrazilStates"></g></svg>
+  </div>
+  <div class="ab-map-legend"><span><i></i>Destinos disponíveis</span><span><i></i>Em expansão</span></div>
+  <p class="ab-map-hint">Toque ou clique em um estado para explorar</p>
+  <label class="ab-map-picker">Escolher pela lista <select id="abUfSelect"><option value="">Selecione um estado</option></select></label>
+ </div>
+ <div id="abMapResults" hidden>
+  <button id="abMapBack" type="button">← Voltar ao mapa do Brasil</button>
+  <p class="ab-map-kicker">Destinos por estado</p>
+  <p id="abMapCount"></p>
+  <h2 id="abMapResultTitle" tabindex="-1"></h2>
+  <p id="abMapResultIntro"></p>
+  <div id="cards" class="grid md:grid-cols-2 gap-5"></div>
+  <p id="abMapEmpty" hidden>Ainda não há destinos publicados neste estado.</p>
+ </div>
+ <noscript><p>Ative o JavaScript para explorar o mapa e os destinos.</p></noscript>
+</section>
 <section id="avaliacoes" class="max-w-7xl mx-auto px-5 py-14"><div class="border-t border-white/10 pt-12 flex flex-col md:flex-row md:items-center justify-between gap-7"><div><p class="text-orange-400 font-black text-xs tracking-widest uppercase">Sua experiência importa</p><h2 class="text-3xl font-black mt-2">Como foi a viagem?</h2><p class="text-zinc-400 mt-3 max-w-xl">Avalie o destino. Sua nota fica salva neste aparelho.</p></div><div class="soft p-6 rounded-2xl min-w-[270px]"><label for="avaliarDestino" class="text-sm font-bold block mb-3">Destino avaliado</label><select id="avaliarDestino" class="field rounded-lg p-3 w-full"></select><div class="flex gap-2 mt-4" id="estrelas" aria-label="Avaliação de uma a cinco estrelas"></div><p id="nota" aria-live="polite" class="text-xs text-zinc-400 mt-3">Selecione uma nota.</p></div></div></section>
 <section id="abSuggestImprovementMount"></section>
 <section id="sobre" class="bg-[#13161b] border-t border-white/10 mt-8"><div class="max-w-7xl mx-auto px-5 py-14 flex flex-col md:flex-row justify-between gap-8"><div><div class="text-2xl font-black italic">ASPHALT <span class="text-orange-500">BOYS</span></div><p class="text-zinc-400 max-w-lg mt-4">Um grupo de amigos apaixonados por motos, aventura, liberdade e pelas histórias que surgem em cada estrada.</p><p class="text-sm italic text-zinc-300 mt-5">“Lembre: a 1ª é pra baixo. O resto é pra cima...”</p></div><div class="text-sm text-zinc-400 md:text-right"><p class="font-bold text-white mb-3">Explore</p><a class="block mb-2 hover:text-white" href="#destinos">Destinos</a><a class="block mb-2 hover:text-white" href="#avaliacoes">Sua experiência</a><a class="block mb-2 hover:text-white" href="motos.html">Motos e acessórios</a><p class="mt-8">Horizonte · Ceará</p></div></div><div class="max-w-7xl mx-auto px-5 py-5 border-t border-white/10 text-xs text-zinc-500">© <span id="ano"></span> Asphalt Boys · Feito para quem vive a estrada.</div></section></main>
@@ -31,6 +86,7 @@ function renderAsphaltCards(){
  document.querySelectorAll('#cards img').forEach(img=>{img.onerror=()=>{const l=lugares.find(p=>img.alt==='Imagem de '+p.nome);img.onerror=null;if(l&&l.fallbackImg){img.src=l.fallbackImg;}}});
  abEl('avaliarDestino').innerHTML=lugares.map(l=>'<option value="'+abEsc(l.id)+'">'+abEsc(l.nome)+'</option>').join('');
  renderAsphaltRatings();
+ abBrazil.refresh();
 }
 function renderAsphaltRatings(){
  const id=abEl('avaliarDestino').value;let score=0;try{score=Number(localStorage.getItem('asphalt-avaliacao-'+id)||0)}catch{}
@@ -40,6 +96,86 @@ function renderAsphaltRatings(){
 }
 abEl('avaliarDestino').onchange=renderAsphaltRatings;
 abEl('ano').textContent=new Date().getFullYear();
+
+const abBrazil=(()=>{
+ const states=[["AC","Acre",46,193,"9,169 42,175 69,183 96,204 81,216 69,209 53,229 43,218 30,220 23,207 12,206"],["AM","Amazonas",137,123,"9,169 25,136 42,126 51,111 51,88 66,69 68,48 91,48 106,39 118,48 140,47 158,65 172,91 192,92 207,68 217,91 211,112 237,111 246,105 250,116 229,145 217,176 218,192 202,192 181,187 173,172 162,168 155,174 143,173 131,188 116,188 96,204 69,183 42,175"],["RR","Roraima",179,49,"140,14 153,20 164,13 180,24 194,11 203,4 213,17 210,34 218,48 215,63 207,68 192,92 172,91 158,65 151,45"],["AP","Amapá",310,56,"267,37 280,33 291,40 305,23 315,12 322,24 323,40 338,57 330,73 316,76 307,93 291,89 284,74 281,61"],["PA","Pará",292,143,"207,68 215,52 235,47 250,48 267,37 281,61 284,74 291,89 307,93 316,76 330,73 349,79 375,91 365,112 356,128 343,144 350,153 341,169 333,183 323,192 311,209 284,207 261,204 238,205 224,196 217,176 229,145 250,116 246,105 237,111 211,112 217,91"],["RO","Rondônia",148,218,"96,204 116,188 131,188 143,173 155,174 162,168 173,172 181,187 177,213 188,218 180,239 172,254 174,266 151,269 132,256 117,252 106,231"],["MT","Mato Grosso",242,263,"181,187 202,192 218,192 238,205 261,204 284,207 311,209 307,228 300,253 291,281 287,304 273,319 260,329 259,345 242,347 227,339 211,323 194,330 193,313 170,309 163,294 174,266 172,254 180,239 188,218 177,213"],["TO","Tocantins",342,224,"350,153 356,166 360,181 355,200 369,219 371,238 361,258 350,275 336,264 326,251 313,261 291,281 300,253 307,228 311,209 323,192 333,183 341,169"],["MA","Maranhão",387,145,"375,91 390,95 405,107 430,113 427,128 412,142 407,159 390,180 374,194 360,181 356,166 350,153 343,144 356,128 365,112"],["PI","Piauí",415,189,"430,113 441,112 436,128 434,147 427,162 434,180 428,192 420,208 408,220 392,229 371,238 369,219 355,200 360,181 374,194 390,180 407,159 412,142 427,128"],["CE","Ceará",461,147,"441,112 460,116 473,124 488,139 489,155 477,169 463,190 451,197 444,188 434,180 427,162 434,147 436,128"],["RN","Rio Grande do Norte",512,153,"488,139 502,143 515,143 530,149 537,164 523,169 511,164 498,167 477,169 489,155"],["PB","Paraíba",516,177,"477,169 498,167 511,164 523,169 537,164 540,182 526,189 515,187 501,191 483,185 463,190"],["PE","Pernambuco",501,200,"463,190 483,185 501,191 515,187 526,189 540,182 537,202 523,214 505,209 490,213 473,204 454,209 441,201 428,192 434,180 444,188 451,197"],["AL","Alagoas",512,224,"490,213 505,209 523,214 514,231 505,237 490,229 482,221"],["SE","Sergipe",496,243,"482,221 490,229 505,237 499,251 487,256 478,243"],["BA","Bahia",433,258,"428,192 441,201 454,209 473,204 490,213 482,221 478,243 487,256 475,278 473,296 464,316 455,340 443,326 428,318 408,302 392,303 380,313 367,302 350,275 361,258 371,238 392,229 408,220 420,208"],["GO","Goiás",315,321,"291,281 313,261 326,251 336,264 350,275 367,302 360,326 351,348 335,358 318,355 305,364 292,353 273,349 259,345 260,329 273,319 287,304"],["MS","Mato Grosso do Sul",241,367,"194,330 211,323 227,339 242,347 259,345 273,349 292,353 305,364 286,385 270,404 255,420 239,415 221,398 200,398 188,389 193,365"],["MG","Minas Gerais",380,346,"367,302 380,313 392,303 408,302 428,318 443,326 455,340 443,353 438,373 422,389 405,395 388,405 370,405 355,415 341,400 320,388 305,364 318,355 335,358 351,348 360,326"],["ES","Espírito Santo",445,379,"455,340 464,351 460,373 449,391 441,400 422,389 438,373 443,353"],["SP","São Paulo",320,405,"305,364 320,388 341,400 355,415 370,405 388,405 384,424 368,435 354,450 335,453 322,440 300,435 282,424 255,420 270,404 286,385"],["RJ","Rio de Janeiro",411,420,"388,405 405,395 422,389 441,400 430,420 415,431 397,433 384,424"],["PR","Paraná",280,458,"255,420 282,424 300,435 322,440 335,453 326,473 307,482 290,478 270,485 252,477 233,480 229,458 238,442"],["SC","Santa Catarina",291,499,"233,480 252,477 270,485 290,478 307,482 326,473 320,491 311,510 296,518 282,512 264,507 249,511 232,503"],["RS","Rio Grande do Sul",252,541,"232,503 249,511 264,507 282,512 296,518 311,510 302,532 292,548 273,574 260,586 255,566 244,558 231,561 217,550 206,540 190,537 203,521"],["DF","Distrito Federal",342,299,"335,294 349,294 349,303 335,303"]];
+ const root=abEl('destinos'),home=abEl('abMapHome'),panel=abEl('abMapResults'),svg=abEl('abBrazilMap'),group=abEl('abBrazilStates'),picker=abEl('abUfSelect'),back=abEl('abMapBack'),heading=abEl('abMapResultTitle');
+ const ns='http://www.w3.org/2000/svg', buttons=new Map(), byCode=new Map(states.map(s=>[s[0],s]));
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ const byName=new Map(states.map(s=>[norm(s[1]),s[0]]));
+ const fast=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let selected='',busy=false,prior=null;
+ function uf(place){
+  const explicit=String(place.uf||'').trim().toUpperCase();
+  if(byCode.has(explicit))return explicit;
+  const parts=String(place.dest||'').split(/[,;]|\s+[–—-]\s+/).map(norm);
+  for(let i=parts.length-1;i>=0;i--){
+   const t=parts[i].replace(/^\d{5}-?\d{3}\s*|\s+\d{5}-?\d{3}$/g,'').trim();
+   if(byCode.has(t.toUpperCase()))return t.toUpperCase();
+   if(byName.has(t))return byName.get(t);
+  }
+  return '';
+ }
+ function filter(){
+  const unassigned=lugares.some(l=>!uf(l));
+  if(unassigned&&!picker.querySelector('option[value="other"]'))picker.add(new Option('Outros destinos','other'));
+  if(!unassigned&&selected!=='other')picker.querySelector('option[value="other"]')?.remove();
+  const count=new Map();
+  lugares.forEach(l=>{const code=uf(l)||'other';count.set(code,(count.get(code)||0)+1)});
+  buttons.forEach((node,code)=>{
+   const total=count.get(code)||0;
+   node.classList.toggle('has-trips',total>0);
+   node.setAttribute('aria-label',byCode.get(code)[1]+', '+(total?(total===1?'1 destino':total+' destinos'):'sem destinos publicados'));
+  });
+  const total=count.get(selected)||0;
+  for(const card of abEl('cards').querySelectorAll('[data-destination-card]')){
+   const trip=lugares.find(l=>l.id===card.dataset.destinationCard);
+   card.hidden=selected!==''&&(!trip||(uf(trip)||'other')!==selected);
+  }
+  abEl('abMapCount').textContent=(selected&&selected!=='other'?selected+' · ':'')+(total===1?'1 destino':total?total+' destinos':'Em expansão');
+  abEl('abMapResultIntro').textContent=total?'Escolha seu próximo destino e prepare-se para pegar a estrada.':'Novos caminhos estão por vir.';
+  abEl('abMapEmpty').hidden=total!==0;
+ }
+ function show(code,trigger){
+  if(busy||selected||(!byCode.has(code)&&code!=='other'))return;
+  busy=true;prior=trigger;selected=code;
+  const node=buttons.get(code);
+  if(node){
+   node.classList.add('is-selected');
+   const box=node.querySelector('path').getBBox();
+   const z=Math.min(6,Math.max(2.5,400/Math.max(box.width,box.height)));
+   group.style.transform='translate('+(275-z*(box.x+box.width/2))+'px,'+(295-z*(box.y+box.height/2))+'px) scale('+z+')';
+   group.style.opacity='.17';
+  }
+  heading.textContent=code==='CE'?'Explore o Ceará':code==='other'?'Outros destinos':'Destinos em '+byCode.get(code)[1];
+  filter();
+  setTimeout(()=>{
+   home.hidden=true;panel.hidden=false;panel.classList.add('is-visible');busy=false;
+   heading.focus({preventScroll:true});root.scrollIntoView({block:'start',behavior:fast()?'instant':'auto'});
+  },node&&!fast()?620:0);
+ }
+ states.forEach(([code,name,x,y,points])=>{
+  const node=document.createElementNS(ns,'g'),path=document.createElementNS(ns,'path'),label=document.createElementNS(ns,'text');
+  node.setAttribute('class','ab-map-state');node.setAttribute('role','button');node.setAttribute('tabindex','0');node.dataset.uf=code;
+  path.setAttribute('d','M'+points.replaceAll(' ',' L')+' Z');
+  label.setAttribute('x',x);label.setAttribute('y',y);label.textContent=code;
+  node.append(path,label);group.append(node);buttons.set(code,node);
+  node.addEventListener('click',()=>show(code,node));
+  node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(code,node)}});
+ });
+ [...states].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).forEach(s=>picker.add(new Option(s[1]+' ('+s[0]+')',s[0])));
+ picker.addEventListener('change',()=>show(picker.value,picker));
+ back.addEventListener('click',()=>{
+  selected='';picker.value='';panel.hidden=true;panel.classList.remove('is-visible');home.hidden=false;
+  // Flush the visible zoomed state so returning animates back to the full map.
+  svg.getBoundingClientRect();group.style.transform='';group.style.opacity='';
+  buttons.forEach(node=>node.classList.remove('is-selected'));
+  filter();root.scrollIntoView({block:'start',behavior:fast()?'instant':'auto'});
+  prior?.focus({preventScroll:true});
+ });
+ return {refresh:filter};
+})();
+
 renderAsphaltCards();
 const abZoom=document.getElementById('abPhotoZoom');
 // Toda a área do card abre o mesmo planejador que o botão "Planejar viagem".
