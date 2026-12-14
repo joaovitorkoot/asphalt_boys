@@ -73,7 +73,8 @@ export async function onRequestPost({request,env}){
   const searchExact=input?.forceExact===true||mode==="gallery";
   let id=validId(placeId)?placeId:"";
   let place=null,candidates=[];
-  if(searchExact&&name.length>=3){
+  // Um Place ID salvo é mais preciso do que refazer a busca pelo nome.
+  if(searchExact&&!id&&name.length>=3){
    const search=await searchExactPlace(key,name,destination||address);
    candidates=search.candidates;
    if(search.match){
@@ -92,11 +93,11 @@ export async function onRequestPost({request,env}){
   if(!validId(id))return reply({available:false,message:"Não encontrei esse local no Google Maps."},200);
   // Quando a Text Search já entregou fotos, não faça outra consulta paga de detalhes.
   if(!place)place=await placeRequest("https://places.googleapis.com/v1/places/"+encodeURIComponent(id)+"?languageCode=pt-BR",
-   key,"id,displayName,googleMapsUri,photos");
+   key,"id,photos");
   const photos=Array.isArray(place.photos)?place.photos:[];
   if(!photos.length){
-   return reply({available:false,placeId:id,placeName:clean(place.displayName?.text,120),candidates,
-    message:"Encontrei \""+(clean(place.displayName?.text,120)||name)+"\", mas a API oficial do Google não disponibilizou fotos. A galeria do Google Maps pode mostrar imagens que não são entregues pela API; nesse caso, use o envio manual com autorização."});
+   return reply({available:false,placeId:id,placeName:(clean(place.displayName?.text,120)||name),candidates,
+    message:"Encontrei \""+((clean(place.displayName?.text,120)||name)||name)+"\", mas a API oficial do Google não disponibilizou fotos. A galeria do Google Maps pode mostrar imagens que não são entregues pela API; nesse caso, use o envio manual com autorização."});
   }
   const selected=mode==="gallery"?photos.slice(0,5).map((p,i)=>({p,i})):photos[photoIndex]?[{p:photos[photoIndex],i:photoIndex}]:[{p:photos[0],i:0}];
   const result=[];
@@ -112,8 +113,8 @@ export async function onRequestPost({request,env}){
     name:clean(x.displayName,120),url:safeAuthorUri(x.uri)
    }))});
   }
-  return reply({available:Boolean(result.length),placeId:id,placeName:clean(place.displayName?.text,120),candidates,
-   mapsUrl:safeAuthorUri(place.googleMapsUri),photos:result,total:photos.length,
+  return reply({available:Boolean(result.length),placeId:id,placeName:(clean(place.displayName?.text,120)||name),candidates,
+   mapsUrl:safeAuthorUri(place.googleMapsUri)||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name||id)+"&query_place_id="+encodeURIComponent(id)),photos:result,total:photos.length,
    message:result.length?"":"Nenhuma foto disponível no momento."});
  }catch(e){
   const code=String(e.message||"").match(/HTTP (\d+)/)?.[1]||"";
