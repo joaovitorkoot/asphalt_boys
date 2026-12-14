@@ -1748,10 +1748,6 @@ function chooseAutomaticDraftPhoto(items,record,region){
  })||null;
 }
 async function applyAutomaticDraftPhoto(record,region,form){
- const cover=Object.assign({},record,{
-  foto:new URL('./api/stop-cover?categoria='+encodeURIComponent(record.categoria),location.origin).href,
-  fotoOrigem:'capa-categoria',fotoAutor:'',fotoLicenca:'',fotoLicencaUrl:'',fotoFonteUrl:'',fotoAdaptada:''
- });
  try{
   const result=await fetch('./api/photo-search',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},
    body:JSON.stringify({query:record.nome,region,scope:'place'}),cache:'no-store',signal:AbortSignal.timeout(2500)});
@@ -1761,7 +1757,7 @@ async function applyAutomaticDraftPhoto(record,region,form){
     fotoAutor:item.creator,fotoLicenca:item.license,fotoLicencaUrl:item.licenseUrl||'',fotoFonteUrl:item.pageUrl,fotoAdaptada:''});
   }
  }catch{}
- return cover;
+ return record;
 }
 async function saveRecord(e){
  e.preventDefault();if(busy)return;
