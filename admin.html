@@ -1729,11 +1729,45 @@ async function publishExistingStop(id){
  }catch(e){alert('Não foi possível confirmar a publicação: '+String(e.message||e));render()}
  finally{busy=false}
 }
+function chooseAutomaticDraftPhoto(items,record,region){
+ const words=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const name=words(record.nome);
+ // Nome completo no título e pelo menos uma referência local independente.
+ const areas=[...new Set([words(region),...String(record.endereco||'').split(/[–—,]/).map(words)])]
+  .filter(s=>s.length>=5&&!['brasil','ceara'].includes(s)&&!name.includes(s)&&!s.includes(name));
+ const contains=(text,phrase)=>(' '+text+' ').includes(' '+phrase+' ');
+ const isHttpsHost=(url,host)=>{try{const x=new URL(url);return x.protocol==='https:'&&x.hostname===host&&!x.username&&!x.password}catch{return false}};
+ if(name.split(' ').length<2||!areas.length)return null;
+ return (Array.isArray(items)?items:[]).find(item=>{
+  const title=words(item?.title),license=String(item?.license||'').trim(),author=String(item?.creator||'').trim();
+  return item?.source==='commons'&&contains(title,name)&&areas.some(area=>contains(title,area))&&
+   /^(CC BY(?:-SA)? \d\.\d|CC0(?: \d\.\d)?|Domínio público)$/i.test(license)&&author&&
+   !/^autor informado|^desconhecido|^unknown/i.test(author)&&
+   isHttpsHost(item.thumb,'upload.wikimedia.org')&&isHttpsHost(item.pageUrl,'commons.wikimedia.org')&&
+   (license==='Domínio público'||isHttpsHost(item.licenseUrl,'creativecommons.org'));
+ })||null;
+}
+async function applyAutomaticDraftPhoto(record,region,form){
+ const cover=Object.assign({},record,{
+  foto:new URL('./api/stop-cover?categoria='+encodeURIComponent(record.categoria),location.origin).href,
+  fotoOrigem:'capa-categoria',fotoAutor:'',fotoLicenca:'',fotoLicencaUrl:'',fotoFonteUrl:'',fotoAdaptada:''
+ });
+ try{
+  const result=await fetch('./api/photo-search',{method:'POST',headers:{...(token?{'Authorization':'Bearer '+token}:{}),'Content-Type':'application/json'},
+   body:JSON.stringify({query:record.nome,region,scope:'place'}),cache:'no-store',signal:AbortSignal.timeout(2500)});
+  if(result.ok&&form.isConnected){
+   const item=chooseAutomaticDraftPhoto((await result.json()).results,record,region);
+   if(item)return Object.assign({},record,{foto:item.thumb,fotoOrigem:'commons',
+    fotoAutor:item.creator,fotoLicenca:item.license,fotoLicencaUrl:item.licenseUrl||'',fotoFonteUrl:item.pageUrl,fotoAdaptada:''});
+  }
+ }catch{}
+ return cover;
+}
 async function saveRecord(e){
  e.preventDefault();if(busy)return;
  if(photoUploading){alert('Aguarde a foto terminar de enviar antes de salvar.');return}
  const formData=new FormData(e.target);
- const v=Object.fromEntries(formData);
+ let v=Object.fromEntries(formData);
  if(tab==='paradas'){
   v.categorias=[...new Set(formData.getAll('categorias').filter(c=>stopCategories.some(([id])=>id===c)))];
   if(!v.categorias.length){alert('Marque pelo menos uma categoria.');return}
@@ -1772,6 +1806,11 @@ async function saveRecord(e){
  busy=true;
  if(saveButton){saveButton.disabled=true;saveButton.textContent='Salvando...'}
  try{
+ // Gerar uma imagem só para rascunhos sem foto, mantendo manuais e publicados intactos.
+ if(tab==='paradas'&&remote&&v.status!=='publicado'&&old?.status!=='publicado'&&!v.foto){
+  v=await applyAutomaticDraftPhoto(v,currentDestination()?.nome||'',e.target);
+  if(!e.target.isConnected||tab!=='paradas'||selectedDestId!==v.destinoId)return;
+ }
  // Se a pessoa colou o link manualmente, pegar o ponto via redirecionamento
  // oficial do Google, sem nova consulta por nome que pode encontrar outra cidade.
  if(tab==='paradas'&&remote&&v.maps&&!v.mapCoordinates){
